@@ -203,6 +203,23 @@ button:focus-visible,.c:focus-visible{outline:3px solid var(--gold);outline-offs
 .rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rule-tile{padding:12px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}.rule-tile b{display:block;font-size:1rem;margin-bottom:4px}.rule-tile span{font-size:.86rem;color:var(--mut);line-height:1.35}
 @media(max-width:420px){.rule-grid{grid-template-columns:1fr}.event-card{max-height:88dvh;overflow:auto}}
 @media(orientation:landscape) and (max-height:700px){.event-card{padding:12px 20px;gap:6px;max-height:88dvh}.event-card .stamp{font-size:2.5rem}.event-card h2{font-size:1.5rem}.event-card .story{font-size:.92rem}.event-card .impact{padding:7px;font-size:1.15rem}.deed .db{gap:6px;padding:12px}}
+
+/* Erweiterte Spielzentrale, Statistiken und Datensicherung */
+.toolbar{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.toolbar .ib{min-width:38px;min-height:38px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stat-tile{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+.stat-tile b{display:block;font:700 1.45rem var(--h);color:var(--sp);font-variant-numeric:tabular-nums}
+.stat-tile span{font-size:.78rem;color:var(--mut)}
+.rank-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:9px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
+.rank-row .barline{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}
+.rank-row .barline i{display:block;height:100%;border-radius:9px;background:var(--sp)}
+.port-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:9px;border-bottom:1px solid var(--line)}
+.port-row small{display:block;color:var(--mut)}
+.md.wide{max-width:680px}
+.backup-note{padding:10px;border-radius:12px;background:var(--bg);color:var(--mut);font-size:.85rem;line-height:1.45}
+@media(orientation:landscape) and (max-height:700px){.toolbar{gap:3px}.toolbar .ib{min-width:32px;min-height:32px;padding:.2em .45em}.md.wide{max-height:95dvh}}
+
 </style>
 </head>
 <body>
@@ -601,7 +618,7 @@ function cardHtml(i){
   const meta=f[2]&&f[1]!=='tax'?row('Preis',f[2]+' €')+row('Hypothek',f[2]/2+' €')+row('Besitzer',(o?nm(o):'Bank')+(S.mort[i]?' (Hypothek)':'')):'';
   return `<div class="deed"><div class="dh" style="background:${col}"><h3>${f[0]}</h3><div style="margin-top:5px;font-weight:800">${f[4]?'Grundstück · '+(o?nm(o)+' gehört es':'noch frei'):f[1]==='rail'?'Bahnhof':f[1]==='util'?'Versorgungswerk':'Spielfeld'}</div></div><div class="db">${ds?`<p>${ds}</p>`:''}${r}${meta}<button class="sec" onclick="V=null;render()">Schließen</button></div></div>`;
 }
-const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-Opoly</b><small>${S?MP().n+' Edition':'Würfeln · Kaufen · Verhandeln'}</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
+const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-Opoly</b><small>${S?MP().n+' Edition':'Würfeln · Kaufen · Verhandeln'}</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}${S?`<div class="toolbar"><button class="sec ib" onclick="ui('stats')" title="Spielübersicht" aria-label="Spielübersicht">📊</button><button class="sec ib" onclick="ui('portfolio')" title="Grundstücke" aria-label="Grundstücke">🏘️</button><button class="sec ib" onclick="ui('history')" title="Spielverlauf" aria-label="Spielverlauf">📜</button></div>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
 
 function helpHtml(){ return `<h3>📖 So funktioniert das Spiel</h3><div class="rule-grid"><div class="rule-tile"><b>🎲 Würfeln & ziehen</b><span>Die Augenzahlen beider Würfel bestimmen deine Schritte. Pasch gibt einen Extrazug.</span></div><div class="rule-tile"><b>🏡 Kaufen & kassieren</b><span>Freie Grundstücke kannst du kaufen. Landet jemand dort, zahlt er dir Miete.</span></div><div class="rule-tile"><b>🏠 Häuser bauen</b><span>Besitze eine ganze Farbgruppe. Baue gleichmäßig und erhöhe so die Miete.</span></div><div class="rule-tile"><b>🎴 Ereigniskarten</b><span>Jede Karte zeigt groß, was passiert und welcher Geldbetrag gutgeschrieben oder abgezogen wird.</span></div></div><ul>
 <li><b>Ziel:</b> Kaufe Grundstücke der Region, kassiere Miete und lass alle anderen pleitegehen. Wer zuletzt übrig bleibt, gewinnt.</li>
@@ -627,6 +644,10 @@ function setHtml(){
 <div class="set"><span>🔠 Brett-Schrift</span><span>${seg('big',[[0,'Normal'],[1,'Groß']])}</span></div>
 <div class="set"><span>🤖 Computer-Tempo</span><span>${seg('spd',[[2200,'Langsam'],[1300,'Normal'],[600,'Schnell']])}</span></div>
 <div class="set"><span>⛶ Vollbild</span><button class="sec" onclick="fsc()">Umschalten</button></div>
+<div class="set"><span>💾 Spielstände sichern</span><button class="sec" onclick="exportBackup()">Sicherung exportieren</button></div>
+<div class="set"><span>📥 Sicherung wiederherstellen</span><button class="sec" onclick="$('backupFile').click()">Datei importieren</button></div>
+<input id="backupFile" type="file" accept="application/json,.json" style="display:none" onchange="importBackup(this.files[0]);this.value=''">
+<div class="backup-note">Exportiert deine lokal gespeicherten Partien als JSON-Datei. Bewahre die Datei sicher auf. Ein Import ergänzt lokale Spielstände und überschreibt keine Server-Partien.</div>
 <div class="set"><span>🛈 Einstellungen gelten nur auf diesem Gerät. Spielregeln (Startgeld, Topf) stellt der Ersteller in der Lobby ein.</span></div>
 ${S?'<button class="danger" onclick="leaveGame()">Spiel verlassen</button>':''}`; }
 function draftHtml(){
@@ -640,8 +661,41 @@ function draftHtml(){
   }
   return h+`<button ${TR.to&&(TR.gf.length+TR.gt.length+TR.mf+TR.mt)>0?'':'disabled'} onclick="sendTrade()">Angebot senden</button><button class="sec" onclick="TR=null;render()">Abbrechen</button>`;
 }
+function gameStatsHtml(){
+  const alive=S.players.filter(x=>!x.out), total=F.filter(f=>['prop','rail','util'].includes(f[1])).length;
+  const owned=Object.keys(S.owners||{}).length, buildings=Object.values(S.houses||{}).reduce((a,b)=>a+(Number(b)||0),0);
+  const ranked=[...S.players].map(q=>({q,worth:nw(q),props:owns(q.id).length,build:owns(q.id).reduce((n,i)=>n+H(i),0)})).sort((a,b)=>b.worth-a.worth);
+  const max=Math.max(1,...ranked.map(x=>Math.max(0,x.worth)));
+  return `<div class="md wide"><h3>📊 Spielübersicht</h3><div class="stat-grid"><div class="stat-tile"><b>${alive.length}/${S.players.length}</b><span>Spieler noch im Spiel</span></div><div class="stat-tile"><b>${owned}/${total}</b><span>Felder in Spielerbesitz</span></div><div class="stat-tile"><b>${buildings}</b><span>Gebäude insgesamt</span></div><div class="stat-tile"><b>${S.pot||0} €</b><span>Rastplatz-Topf</span></div></div><h3>🏆 Vermögens-Rangliste</h3>${ranked.map((x,i)=>`<div class="rank-row"><b>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</b><div><b>${esc(x.q.name)} ${x.q.id===me?'(du)':''}</b><div class="barline"><i style="width:${Math.max(0,x.worth)/max*100}%"></i></div><small>${x.props} Grundstücke · ${x.build} Gebäude</small></div><strong>${x.worth} €</strong></div>`).join('')}<div class="backup-note">Das Vermögen umfasst Bargeld abzüglich Kreditschulden sowie den geschätzten Wert von Grundstücken und Gebäuden. Es ist eine Spielübersicht, keine Auszahlungssumme.</div></div>`;
+}
+function portfolioHtml(){
+  const rows=Object.keys(S.owners||{}).map(Number).sort((a,b)=>a-b).map(i=>{
+    const owner=S.owners[i], f=F[i], h=H(i), rent=rentOf(i,7);
+    return `<div class="port-row"><div><b>${esc(f[0])}</b><small>${esc(nm(owner))} · ${f[4]?'Grundstück':f[1]==='rail'?'Bahnhof':'Versorgung'} · ${h===5?'Hotel':h?h+' Haus/Häuser':'ohne Gebäude'}${S.mort[i]?' · beliehen':''}</small></div><div style="text-align:right"><b>${S.mort[i]?'0':rent+' €'}</b><small>Miete${f[1]==='util'?' bei 7 Augen':''}</small><button class="sec" onclick="ui(null);V=${i};render()">Details</button></div></div>`;
+  }).join('');
+  return `<div class="md wide"><h3>🏘️ Grundstücks-Übersicht</h3><div class="backup-note">Alle gekauften Grundstücke, Bahnhöfe und Versorgungswerke. Tippe auf „Details“, um die Mietstaffel und Baukosten zu sehen.</div>${rows||'<div class="backup-note">Noch keine Felder wurden gekauft.</div>'}</div>`;
+}
+function historyHtml(){return `<div class="md wide"><h3>📜 Spielverlauf</h3><div class="backup-note">Die letzten ${S.log.length} gespeicherten Ereignisse.</div><div class="log" style="max-height:60dvh">${S.log.map((x,i)=>`<div>${i===0?'🔔 ':'• '}${esc(x)}</div>`).join('')}</div></div>`;}
+function exportBackup(){
+  const payload={app:'Spital-Opoly',version:2,exportedAt:new Date().toISOString(),games:localGames()};
+  if(S&&code&&!payload.games.some(x=>x.code===code)) payload.games.unshift({code,state:S,updated_at:new Date().toISOString()});
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.href=url;a.download='spital-opoly-sicherung-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function importBackup(file){
+  if(!file)return;const reader=new FileReader();reader.onload=()=>{try{
+    const data=JSON.parse(reader.result), list=Array.isArray(data)?data:data.games;
+    if(!Array.isArray(list))throw new Error('Keine gültige Sicherungsdatei.');
+    let count=0;for(const g of list){if(g&&typeof g.code==='string'&&g.state&&Array.isArray(g.state.players)&&g.state.players.length<=6&&g.state.owners){saveLocal(g.code.toUpperCase(),g.state);count++;}}
+    if(!count)throw new Error('Keine gültigen Spielstände gefunden.');
+    alert(count+' Spielstand/Spielstände wurden importiert.');if(!S)render();
+  }catch(e){alert('Import fehlgeschlagen: '+e.message);}};reader.readAsText(file);
+}
 function modal(){
-  if(U) return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${U==='help'?helpHtml():setHtml()}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
+  if(U) { let body=U==='help'?helpHtml():U==='set'?setHtml():U==='stats'?gameStatsHtml():U==='portfolio'?portfolioHtml():U==='history'?historyHtml():setHtml();
+    if(body.includes('class="md wide"')){ const at=body.lastIndexOf('</div>'); body=body.slice(0,at)+'<button class="sec" onclick="ui(null)">Schließen</button>'+body.slice(at); return `<div class="ov" onclick="if(event.target===this)ui(null)">${body}</div>`; }
+    return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${body}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
+  }
   if(!S) return '';
   const t=S.trade; let h='';
   if(S.eventCard){ const e=S.eventCard; h=`<div class="event-card"><div class="stamp">${e.icon||'🎴'}</div><div class="eyebrow">Ereigniskarte · ${esc(e.player||'')}</div><h2>${esc(e.title)}</h2><p class="story">${esc(e.detail)}</p><div class="impact">${esc(e.impact)}</div><div class="hint">Die Kartenwirkung wurde bereits angewendet.</div><button onclick="closeEvent()">Verstanden · weiter</button></div>`; }
@@ -712,7 +766,7 @@ function render(){
     ${!S.mort[i]&&!grp(i).some(k=>H(k))?`<button class="sec" onclick="mortgage(${i})" title="Hypothek">Hyp.</button>`:''}
     ${S.mort[i]?`<button onclick="unmortgage(${i})" ${p.money<Math.ceil(F[i][2]*.55)?'disabled':''}>Lösen</button>`:''}</span>`:''}</div>`).join('');
   app.innerHTML=`${hdr()}<div class="wrap"><div class="rot">📱 Tipp: Handy quer halten für das beste Spielbrett</div><div class="board">${cells}<div class="mid"><div class="panel">${mid}</div></div></div>
-    <div class="side">${pls}${bank}<h3 style="font-size:.95rem">Meine Grundstücke</h3><div class="sub">🏠+ Haus bauen · 🏠− Haus verkaufen · Hyp. Grundstück beleihen. Bauen geht nur mit kompletter Farbgruppe und gleichmäßiger Verteilung.</div>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
+    <div class="side">${pls}${bank}<h3 style="font-size:.95rem">Meine Grundstücke</h3><div class="sub">🏠+ Haus bauen · 🏠− Haus verkaufen · Hyp. Grundstück beleihen. Bauen geht nur mit kompletter Farbgruppe und gleichmäßiger Verteilung.</div>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+esc(l)+'</div>').join('')}</div><div class="row"><button class="sec" onclick="ui('stats')">📊 Statistik</button><button class="sec" onclick="ui('portfolio')">🏘️ Besitz</button></div><button class="sec" onclick="exportBackup()">💾 Spielstand sichern</button><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
 }
 
 
