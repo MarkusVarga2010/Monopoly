@@ -11,7 +11,7 @@ grant select, insert, update on public.games to anon, authenticated;
 <html lang="de" data-theme="auto">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1e4a3c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Spital-Opoly"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Spital-Opoly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -157,69 +157,24 @@ input{-webkit-user-select:text;user-select:text;font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* Spital-Opoly – mobile polish and accessibility */
-:root{color-scheme:light dark}
-button,.c{ -webkit-user-select:none; user-select:none }
-button{transition:filter .15s ease,transform .12s ease,box-shadow .15s ease}
-button:hover{filter:brightness(1.07)}
-button:focus-visible,.c:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.wel{isolation:isolate}
-.wel .cta{backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--line),transparent 25%)}
-.mp{min-height:84px;border-radius:14px;transition:transform .15s ease,box-shadow .15s ease}
-.mp.on{transform:translateY(-2px)}
-.maps{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-.start{border:1px solid color-mix(in srgb,var(--line),transparent 25%)}
-.pl{transition:box-shadow .15s ease,transform .15s ease}
-.pl.act{transform:translateX(2px)}
-.ov{padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
-.md{overscroll-behavior:contain}
-@media(orientation:landscape) and (max-height:520px){
- .top{padding-top:2px;padding-bottom:2px}.logo{font-size:1rem}
- .board{width:min(calc(100dvh - 38px),62vw)}
- .side{max-height:calc(100dvh - 38px)}
- .panel{font-size:clamp(8px,2.1vh,12px)}
+/* ===== Neu: Willkommensscreen, Querformat, Konfetti ===== */
+.stars{position:absolute;inset:0;opacity:.55;animation:tw 4s ease-in-out infinite alternate;background-image:radial-gradient(2px 2px at 20% 30%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 18%,#fff,transparent),radial-gradient(2px 2px at 45% 55%,#fff,transparent),radial-gradient(1.5px 1.5px at 88% 45%,#fff,transparent),radial-gradient(1.5px 1.5px at 8% 62%,#fff,transparent)}
+@keyframes tw{to{opacity:.15}}
+.wel h1{background:linear-gradient(90deg,var(--sp),var(--gold),var(--sp));background-size:200% auto;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;animation:sh 6s linear infinite}
+@keyframes sh{to{background-position:200% center}}
+.mpv{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.mpv span{background:var(--card);padding:.25em .7em;border-radius:99px;font-size:.78rem;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--line)}
+.feat{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:.75rem;color:var(--mut)}
+.mp small{display:block;font-weight:600;color:var(--mut);font-size:.68rem;margin-top:2px}
+.cf{position:fixed;top:-30px;font-size:1.7rem;animation:fall 3.2s linear forwards;z-index:30;pointer-events:none}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg)}}
+.cta button:not(.sec){box-shadow:0 4px 0 #0004,0 8px 18px #0002}
+@media(orientation:landscape) and (max-height:500px){
+ .top{padding:2px 4px}.ib{padding:.1em .45em;font-size:.95rem}.chip{padding:.15em .6em}
+ .side{width:min(36vw,300px)}.pl{padding:4px 8px}.pl .sub{display:none}.log{max-height:70px}
+ .board{width:min(calc(100vh - 38px),60vw)}.md{max-width:min(94vw,560px)}
+ .mpv{justify-content:flex-start}.feat{display:none}
 }
-@media(max-width:380px){.hero h1{font-size:2.4rem}.start{padding:12px}.row{gap:6px}.row button{padding:.5em .55em}.mp{width:96px}}
-@media(prefers-reduced-motion:reduce){button,.pl,.mp{transition:none}}
-
-
-/* Große Aktions- und Erkläransichten */
-.action-note{width:min(100%,520px);padding:clamp(10px,2vw,18px);border:1px solid var(--line);border-radius:16px;background:color-mix(in srgb,var(--card),transparent 4%);box-shadow:var(--sh);display:grid;gap:8px;text-align:left}
-.action-note .eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);font-weight:900}
-.action-note h3{font-family:var(--h);font-size:clamp(1.25rem,3vw,1.8rem);margin:0;color:var(--sp)}
-.action-note p{margin:0;color:var(--mut);font-size:clamp(.85rem,2vw,1rem);line-height:1.45}
-.action-note .bigprice{font-family:var(--h);font-size:clamp(1.8rem,5vw,2.7rem);font-weight:700;color:var(--tx);text-align:center;padding:4px}
-.event-card{width:min(100%,440px);padding:clamp(16px,4vw,28px);border-radius:22px;border:5px solid var(--gold);background:linear-gradient(145deg,var(--card),var(--bg2));box-shadow:0 18px 55px #0007;display:grid;gap:12px;text-align:center;animation:cardin .28s ease-out}
-.event-card .stamp{font-size:clamp(3rem,12vw,5rem);line-height:1}
-.event-card h2{font-family:var(--h);font-size:clamp(1.6rem,5vw,2.2rem);margin:0;color:var(--sp)}
-.event-card .story{font-size:clamp(1rem,2.8vw,1.2rem);line-height:1.5;margin:0}
-.event-card .impact{font-size:clamp(1.3rem,4vw,1.8rem);font-weight:900;padding:12px;border-radius:14px;background:var(--bg);color:var(--tx)}
-.event-card .hint{font-size:.85rem;color:var(--mut)}
-@keyframes cardin{from{transform:translateY(18px) scale(.96);opacity:0}to{transform:none;opacity:1}}
-.deed .dh{padding:clamp(20px,4vw,30px)}.deed .dh h3{font-size:clamp(1.6rem,5vw,2.15rem)}
-.deed .db{padding:clamp(16px,4vw,24px);gap:10px}.deed .db p{font-size:1rem;line-height:1.5}
-.deed .rr{font-size:clamp(.9rem,2.3vw,1.05rem);padding:7px 2px;gap:10px}.deed .rr b{white-space:nowrap}
-.deed .rent-head{font-weight:900;color:var(--sp);margin-top:5px}.deed .current-rent{padding:12px;border-radius:12px;background:var(--bg2);font-weight:900;font-size:1.05rem}
-.rule-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.rule-tile{padding:12px;border-radius:13px;background:var(--bg);border:1px solid var(--line)}.rule-tile b{display:block;font-size:1rem;margin-bottom:4px}.rule-tile span{font-size:.86rem;color:var(--mut);line-height:1.35}
-@media(max-width:420px){.rule-grid{grid-template-columns:1fr}.event-card{max-height:88dvh;overflow:auto}}
-@media(orientation:landscape) and (max-height:700px){.event-card{padding:12px 20px;gap:6px;max-height:88dvh}.event-card .stamp{font-size:2.5rem}.event-card h2{font-size:1.5rem}.event-card .story{font-size:.92rem}.event-card .impact{padding:7px;font-size:1.15rem}.deed .db{gap:6px;padding:12px}}
-
-/* Erweiterte Spielzentrale, Statistiken und Datensicherung */
-.toolbar{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-.toolbar .ib{min-width:38px;min-height:38px}
-.stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.stat-tile{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
-.stat-tile b{display:block;font:700 1.45rem var(--h);color:var(--sp);font-variant-numeric:tabular-nums}
-.stat-tile span{font-size:.78rem;color:var(--mut)}
-.rank-row{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:9px;border-radius:11px;background:var(--bg);border:1px solid var(--line)}
-.rank-row .barline{height:7px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:5px}
-.rank-row .barline i{display:block;height:100%;border-radius:9px;background:var(--sp)}
-.port-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;padding:9px;border-bottom:1px solid var(--line)}
-.port-row small{display:block;color:var(--mut)}
-.md.wide{max-width:680px}
-.backup-note{padding:10px;border-radius:12px;background:var(--bg);color:var(--mut);font-size:.85rem;line-height:1.45}
-@media(orientation:landscape) and (max-height:700px){.toolbar{gap:3px}.toolbar .ib{min-width:32px;min-height:32px;padding:.2em .45em}.md.wide{max-height:95dvh}}
-
 </style>
 </head>
 <body>
@@ -281,6 +236,12 @@ world:{n:'Weltreise',em:'🌍',ds:'Rund um den Globus – von Lissabon bis Hawai
 let F=F0,DESC=DESC0,SEL=MAPS[localStorage.mp]?localStorage.mp:'pyhrn';
 const MP=()=>MAPS[S?(S.map||'pyhrn'):SEL]||MAPS.pyhrn;
 const syncMap=()=>{const m=MAPS[(S&&S.map)||'pyhrn']||MAPS.pyhrn;F=m.f;DESC=m.d};
+MAPS.wien={n:'Wien',em:'🎡',ds:'Vom Naschmarkt über den Prater bis zum Parlament.',tr:[['Fahre nach Schönbrunn',21],['Fahre zum Prater',6]],rd:'Bahnhof der Stadt Wien.',ic:{go:'🎡',free:'🍷',util:'🚋',jail:'🚧'},
+ d:{'Schönbrunn':'Das ehemalige Sommerschloss der Habsburger, UNESCO-Weltkulturerbe.','Riesenrad':'Das Wahrzeichen im Prater seit 1897.','Stephansdom':'Der Dom im Herzen der Wiener Innenstadt.','Hofburg':'Ehemalige Residenz der Habsburger.','Parlament':'Sitz des österreichischen Nationalrats an der Ringstraße.','Belvedere':'Barockschloss mit Gemälden von Klimt.'},
+ f:mkF(['Start','Naschmarkt',E,'Karlsplatz','Stadtsteuer','Westbahnhof','Prater',E,'Riesenrad','Donauinsel','Stau am Gürtel','Stephansdom','U-Bahn U1','Hofburg','Albertina','Hauptbahnhof Wien','Belvedere',E,'Hundertwasserhaus','Kunsthistorisches','Heuriger','Schönbrunn',E,'Zentralfriedhof','Staatsoper','Bahnhof Meidling','Kahlenberg','Donauturm','Straßenbahn D','Rathaus','Ab in den Stau!','Ringstraße','Graben',E,'Kohlmarkt','Bahnhof Floridsdorf',E,'Burgtheater','Luxussteuer','Parlament'])};
+MAPS.pirat={n:'Piraten',em:'🏴‍☠️',ds:'Von der Schiffbruch-Bucht zum Königs-Schatz.',tr:[['Segle nach Tortuga',11],['Segle zur Schatzinsel',29]],rd:'Hafen für schnelle Segelschiffe.',ic:{go:'⚓',jail:'⛓️',free:'🍺',goj:'🏴‍☠️',ch:'🗝️',tax:'💰',rail:'⛵',util:'🔔'},
+ d:{'Tortuga':'Berüchtigtes Piratennest in der Karibik.','Schatzinsel':'Hier soll der größte Schatz vergraben sein.','Port Royal':'Die wildeste Hafenstadt der Karibik.','Totenkopfinsel':'Kein Schiff legt hier freiwillig an.'},
+ f:mkF(['Start','Schiffbruch-Bucht',E,'Palmeninsel','Hafengebühr','Hafen Nord','Rumbrennerei',E,'Papageienstrand','Korallenriff','Gestrandet','Tortuga','Leuchtturm','Port Royal','Nebelinsel','Hafen Ost','Kraken-Grotte',E,'Schmugglerbucht','Piratennest','Taverne','Totenkopfinsel',E,'Sturmkap','Vulkaninsel','Hafen Süd','Geisterschiff','Wrackbucht','Kanonenturm','Schatzinsel','Ab in den Kerker!','Goldene Bucht','Sirenenfelsen',E,'Versunkene Stadt','Hafen West',E,'Admiralsschiff','Piratensteuer','Königs-Schatz'])};
 const TK=['🚜','🚂','⛷️','🐄','🍺','🔔'];
 const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],
 ['Rücke vor zum Start (+200 €)','t',0],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],
@@ -325,32 +286,23 @@ const API = READY ? new URL(SB_URL).origin + '/rest/v1/games' : '';
 const HD = {apikey:SB_KEY,'Content-Type':'application/json'};
 if(SB_KEY.startsWith('eyJ')) HD.Authorization='Bearer '+SB_KEY;
 async function api(method,qs,body,prefer){
-  const headers={...HD}; if(SESS&&SESS.at) headers.Authorization='Bearer '+SESS.at; if(prefer) headers.Prefer=prefer;
-  const r=await fetch(API+qs,{method,headers,body:body?JSON.stringify(body):undefined});
+  const r=await fetch(API+qs,{method,headers:prefer?{...HD,Prefer:prefer}:HD,body:body?JSON.stringify(body):undefined});
   const t=await r.text();
   if(!r.ok) throw new Error(r.status+': '+t);
   return t?JSON.parse(t):null;
 }
 let saving=0,last='';
-function localGames(){ try{return JSON.parse(localStorage.opolyGames||'[]')}catch(e){return []} }
-function saveLocal(c=code,state=S){
-  if(!c||!state) return;
-  const a=localGames().filter(x=>x.code!==c);
-  a.unshift({code:c,state:JSON.parse(JSON.stringify(state)),updated_at:new Date().toISOString()});
-  localStorage.opolyGames=JSON.stringify(a.slice(0,12));
-}
 async function save(){
-  if(!S||!code) return;
-  saveLocal(); render(); saving++;
+  render(); saving++;
   try{ await api('PATCH','?code=eq.'+code,{state:S}); last=JSON.stringify(S); }
-  catch(e){ console.warn('Cloud-Speicherung nicht verfügbar; lokaler Spielstand bleibt gespeichert.',e); }
+  catch(e){ alert('Speichern fehlgeschlagen: '+e.message); }
   saving--;
 }
 async function poll(){
   if(!code||saving) return;
   try{
     const d=await api('GET','?code=eq.'+code+'&select=state');
-    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ const o=S&&S.log[0]; last=j; S=d[0].state; saveLocal(code,S); syncMap(); if(S.log[0]!==o) fx(S.log[0]); if(!S.players.find(x=>x.id===me)){ alert('Du bist nicht mehr in diesem Spiel.'); return leave(); } render(); } }
+    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ const o=S&&S.log[0]; last=j; S=d[0].state;syncMap(); if(S.log[0]!==o) fx(S.log[0]); if(!S.players.find(x=>x.id===me)){ alert('Du bist nicht mehr in diesem Spiel.'); return leave(); } render(); } }
   }catch(e){}
 }
 setInterval(poll,1500);
@@ -358,12 +310,9 @@ setInterval(poll,1500);
 async function enter(c){
   let name=(($('nm')&&$('nm').value)||(SESS&&SESS.name)||localStorage.nm||'').replace(/[<>&"'`]/g,'').slice(0,14);
   c=(c||'').trim().toUpperCase(); if(!c) return alert('Bitte Spielcode eingeben');
-  let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ d=null; }
-  const local=localGames().find(x=>x.code===c);
-  if(!d||!d[0]){
-    if(!local){ localStorage.removeItem('gcode'); return alert('Spiel nicht gefunden. Prüfe deine Internetverbindung oder erstelle ein neues Spiel.'); }
-    code=c; localStorage.gcode=c; S=local.state; syncMap(); last=JSON.stringify(S);
-  } else { code=c; localStorage.gcode=c; S=d[0].state; syncMap(); last=JSON.stringify(S); saveLocal(c,S); }
+  let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ return alert('Fehler: '+e.message); }
+  if(!d||!d[0]){ localStorage.removeItem('gcode'); return alert('Spiel nicht gefunden'); }
+  code=c; localStorage.gcode=c; localStorage.mg=JSON.stringify([c].concat(mg().filter(x=>x!==c)).slice(0,8)); S=d[0].state;syncMap(); last=JSON.stringify(S);
   if(!S.players.find(p=>p.id===me)){
     if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; S=null; localStorage.removeItem('gcode'); return render(); }
     if(!name) name=(prompt('Dein Name?','')||'Spieler').slice(0,14);
@@ -383,12 +332,8 @@ async function create(bots){
     opt:{money:1500,pot:1},turn:0,owners:{},bh:32,bt:12,pot:0,trade:null,houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
   for(let k=0;k<(bots|0);k++) st.players.push(mkBot(st.players));
   try{ await api('POST','',{code:c,state:st},'return=minimal'); }
-  catch(e){
-    code=c; S=st; localStorage.gcode=c; saveLocal(c,st); syncMap(); last=JSON.stringify(S); render();
-    alert('Das Spiel wurde lokal gestartet. Für Mehrspieler und geräteübergreifendes Speichern verbinde dich bitte mit dem Server.');
-    return;
-  }
-  saveLocal(c,st); enter(c);
+  catch(e){ return alert('Fehler: '+e.message); }
+  enter(c);
 }
 
 const HC={b:50,l:50,p:100,o:100,r:150,y:150,g:200,d:200};
@@ -422,25 +367,22 @@ function land(p,s,nc){
   if(['prop','rail','util'].includes(f[1])){
     const o=S.owners[p.pos];
     if(!o) S.pending=p.pos;
-    else if(o!==p.id){ const r=rentOf(p.pos,s); pay(p,o,r); log(p.name+' zahlt '+r+' € Miete an '+nm(o)); S.actionNotice={icon:'🏠',title:'Miete fällig',detail:p.name+' landet auf '+f[0]+'. Das Grundstück gehört '+nm(o)+'.',impact:'−'+r+' € für '+p.name+' · +'+r+' € für '+nm(o)}; }
-  } else if(f[1]==='tax'){ pay(p,null,f[2]); addPot(f[2]); log('Steuer: −'+f[2]+' €'+(S.opt&&S.opt.pot===0?'':' (in den Rastplatz-Topf)')); S.actionNotice={icon:'💶',title:'Steuerzahlung',detail:'Du bist auf einem Steuerfeld gelandet. Der Betrag wird an die Bank bzw. in den Rastplatz-Topf gezahlt.',impact:'−'+f[2]+' €'}; }
+    else if(o!==p.id){ const r=rentOf(p.pos,s); pay(p,o,r); log(p.name+' zahlt '+r+' € Miete an '+nm(o)); }
+  } else if(f[1]==='tax'){ pay(p,null,f[2]); addPot(f[2]); log('Steuer: −'+f[2]+' €'+(S.opt&&S.opt.pot===0?'':' (in den Rastplatz-Topf)')); }
   else if(f[1]==='free'&&(S.pot||0)>0){ p.money+=S.pot; log('🅿️ '+p.name+' kassiert den Topf: +'+S.pot+' €'); S.pot=0; }
   else if(f[1]==='ch'&&!nc) card(p);
   else if(f[1]==='goj') toJail(p);
 }
 function card(p){
   const CL=CARDS.concat(MP().tr.map(x=>[x[0],'t',x[1]])), c=CL[Math.floor(Math.random()*CL.length)], t=c[1], v=c[2];
-  let detail='',impact='';
-  if(t==='m'){ p.money+=v; if(v<0) addPot(-v); detail=v>0?'Du erhältst Geld von der Bank.':'Du musst eine Gebühr bezahlen.'; impact=(v>0?'+':'')+v+' €'; }
-  else if(t==='t'){ if(v<p.pos||v===0){ p.money+=200; log('+200 € Start'); } p.pos=v; land(p,7,true); detail='Ziehe direkt auf das angegebene Feld. Wenn du über Start kommst, erhältst du 200 €.'; impact='Neues Feld: '+F[v][0]; }
-  else if(t==='b'){ p.pos=(p.pos+37)%40; land(p,7,true); detail='Gehe drei Felder zurück. Das Zielfeld wird ganz normal ausgewertet.'; impact='3 Felder zurück'; }
-  else if(t==='j'){ toJail(p); detail='Dein Zug endet im Stau. Du kommst mit einem Pasch, einer Freikarte oder durch Zahlung frei.'; impact='Direkt in den Stau'; }
-  else if(t==='f'){ p.jf=(p.jf||0)+1; detail='Bewahre diese Karte auf und setze sie später ein, um kostenlos aus dem Stau zu kommen.'; impact='Freikarte erhalten'; }
-  else if(t==='e'){ S.players.filter(x=>!x.out&&x.id!==p.id).forEach(x=>{ if(v>0) pay(x,p.id,v); else pay(p,x.id,-v); }); detail=v>0?'Jeder Mitspieler zahlt dir den angegebenen Betrag.':'Du zahlst jedem Mitspieler den angegebenen Betrag.'; impact=(v>0?'+':'')+(v*(S.players.filter(x=>!x.out&&x.id!==p.id).length))+' € insgesamt'; }
-  else if(t==='r'){ let n=0; owns(p.id).forEach(i=>{ n+=H(i)===5?v[1]:H(i)*v[0]; }); pay(p,null,n); log('Reparaturen: −'+n+' €'); detail='Die Bank berechnet Reparaturkosten für deine Gebäude: pro Haus '+v[0]+' €, pro Hotel '+v[1]+' €.'; impact='−'+n+' €'; }
-  if(!detail) detail='Lies die Anweisung und führe sie sofort aus.';
-  S.eventCard={title:c[0],detail,impact,icon:t==='m'?'💶':t==='t'?'🧭':t==='b'?'↩️':t==='j'?'🚧':t==='f'?'🔓':t==='e'?'🤝':'🔧',player:p.name};
   log('🃏 '+c[0]);
+  if(t==='m'){ p.money+=v; if(v<0) addPot(-v); }
+  else if(t==='t'){ if(v<p.pos||v===0){ p.money+=200; log('+200 € Start'); } p.pos=v; land(p,7,true); }
+  else if(t==='b'){ p.pos=(p.pos+37)%40; land(p,7,true); }
+  else if(t==='j') toJail(p);
+  else if(t==='f') p.jf=(p.jf||0)+1;
+  else if(t==='e') S.players.filter(x=>!x.out&&x.id!==p.id).forEach(x=>{ if(v>0) pay(x,p.id,v); else pay(p,x.id,-v); });
+  else if(t==='r'){ let n=0; owns(p.id).forEach(i=>{ n+=H(i)===5?v[1]:H(i)*v[0]; }); pay(p,null,n); log('Reparaturen: −'+n+' €'); }
 }
 
 function roll(){
@@ -560,8 +502,8 @@ const nm=id=>(S.players.find(x=>x.id===id)||{name:'?'}).name;
 const BH=()=>S.bh??32, BT=()=>S.bt??12;
 function canBuild(i){ const g=grp(i),p=cur(),h=H(i); return g.length&&full(p.id,i)&&!g.some(k=>S.mort[k])&&h<5&&h<=Math.min(...g.map(H))&&p.money>=HC[F[i][4]]&&(h<4?BH()>0:BT()>0); }
 function canSell(i){ const h=H(i); return h>0&&h>=Math.max(...grp(i).map(H))&&(h<5||BH()>=4); }
-function build(i){ const h=H(i),cost=HC[F[i][4]]; if(h<4) S.bh=BH()-1; else { S.bt=BT()-1; S.bh=BH()+4; }
-  cur().money-=cost; S.houses[i]=h+1; log(cur().name+' baut auf '+F[i][0]+' ('+hname(H(i))+')'); S.actionNotice={icon:h===4?'🏨':'🏠',title:h===4?'Hotel gebaut!':'Neues Haus gebaut!',detail:'Auf '+F[i][0]+' steht jetzt '+hname(H(i))+'. Durch Gebäude steigt die Miete, die andere Spieler hier zahlen müssen.',impact:'Baukosten: −'+cost+' €'}; save(); }
+function build(i){ const h=H(i); if(h<4) S.bh=BH()-1; else { S.bt=BT()-1; S.bh=BH()+4; }
+  cur().money-=HC[F[i][4]]; S.houses[i]=h+1; log(cur().name+' baut auf '+F[i][0]+' ('+hname(H(i))+')'); save(); }
 function sell(i){ const h=H(i); if(h===5){ S.bt=BT()+1; S.bh=BH()-4; } else S.bh=BH()+1;
   cur().money+=HC[F[i][4]]/2; S.houses[i]=h-1; log(cur().name+' verkauft Gebäude auf '+F[i][0]); save(); }
 function useJf(){ const p=cur(); p.jf--; p.jail=0; log(p.name+' löst die Freikarte ein'); save(); }
@@ -586,7 +528,6 @@ function endTurn(){
 
 // Handel & Anzeige
 let V=null, TR=null;
-function closeEvent(){ if(S&&S.eventCard){ S.eventCard=null; save(); } else if(S&&S.actionNotice){ S.actionNotice=null; save(); } else render(); }
 const FACE='⚀⚁⚂⚃⚄⚅';
 const plist=a=>a.map(i=>F[i][0]).join(', ')||'–';
 const nw=q=>q.money-(q.debt||0)+owns(q.id).reduce((s,i)=>s+(S.mort[i]?F[i][2]/2:F[i][2])+H(i)*(F[i][4]?HC[F[i][4]]:0),0);
@@ -610,21 +551,21 @@ function cardHtml(i){
   const ds=DESC[f[0]]||(f[1]==='rail'?MP().rd:'');
   const row=(a,b)=>`<div class="rr"><span>${a}</span><b>${b}</b></div>`;
   let r='';
-  if(f[4]){ const m=f[3], h=H(i), owner=o?nm(o):'Bank'; r=`<div class="rent-head">📊 Mietübersicht</div>`+row('Ohne Häuser',m+' €')+row('Komplette Farbgruppe',m*2+' €')+row('1 Haus',m*5+' €')+row('2 Häuser',m*15+' €')+row('3 Häuser',m*30+' €')+row('4 Häuser',m*45+' €')+row('Hotel',m*60+' €')+row('Baukosten je Gebäude',HC[f[4]]+' €')+`<div class="current-rent">Aktuell: ${h===5?m*60:h?m*[0,5,15,30,45][h]:full(o,i)?m*2:m} € Miete · ${h===5?'Hotel':h?h+' Haus/Häuser':(o&&full(o,i))?'Farbgruppe komplett':'unbebaut'}</div>`; }
+  if(f[4]){ const m=f[3]; r=row('Miete',m+' €')+row('Ganze Farbgruppe',m*2+' €')+row('Mit 1 Haus',m*5+' €')+row('Mit 2 Häusern',m*15+' €')+row('Mit 3 Häusern',m*30+' €')+row('Mit 4 Häusern',m*45+' €')+row('Mit Hotel',m*60+' €')+row('Haus oder Hotel kostet',HC[f[4]]+' €'); }
   else if(f[1]==='rail') r=row('1 Bahnhof','25 €')+row('2 Bahnhöfe','50 €')+row('3 Bahnhöfe','100 €')+row('4 Bahnhöfe','200 €');
   else if(f[1]==='util') r=row('1 Bahn','4× Würfelsumme')+row('Beide Bahnen','10× Würfelsumme');
   else if(f[1]==='tax') r=`<div>Zahle ${f[2]} €${S.opt&&S.opt.pot===0?'.':' in den Rastplatz-Topf.'}</div>`;
   else if(f[1]==='free') r='<div>Wer hier landet, kassiert den Topf aus Steuern und Strafen (falls aktiviert).</div>';
   const meta=f[2]&&f[1]!=='tax'?row('Preis',f[2]+' €')+row('Hypothek',f[2]/2+' €')+row('Besitzer',(o?nm(o):'Bank')+(S.mort[i]?' (Hypothek)':'')):'';
-  return `<div class="deed"><div class="dh" style="background:${col}"><h3>${f[0]}</h3><div style="margin-top:5px;font-weight:800">${f[4]?'Grundstück · '+(o?nm(o)+' gehört es':'noch frei'):f[1]==='rail'?'Bahnhof':f[1]==='util'?'Versorgungswerk':'Spielfeld'}</div></div><div class="db">${ds?`<p>${ds}</p>`:''}${r}${meta}<button class="sec" onclick="V=null;render()">Schließen</button></div></div>`;
+  return `<div class="deed"><div class="dh" style="background:${col}"><h3>${f[0]}</h3></div><div class="db">${ds?`<p>${ds}</p>`:''}${r}${meta}<button class="sec" onclick="V=null;render()">Schließen</button></div></div>`;
 }
-const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-Opoly</b><small>${S?MP().n+' Edition':'Würfeln · Kaufen · Verhandeln'}</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}${S?`<div class="toolbar"><button class="sec ib" onclick="ui('stats')" title="Spielübersicht" aria-label="Spielübersicht">📊</button><button class="sec ib" onclick="ui('portfolio')" title="Grundstücke" aria-label="Grundstücke">🏘️</button><button class="sec ib" onclick="ui('history')" title="Spielverlauf" aria-label="Spielverlauf">📜</button></div>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
+const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-Opoly</b><small>${S?MP().n+' Edition':'Würfeln · Kaufen · Verhandeln'}</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
 
-function helpHtml(){ return `<h3>📖 So funktioniert das Spiel</h3><div class="rule-grid"><div class="rule-tile"><b>🎲 Würfeln & ziehen</b><span>Die Augenzahlen beider Würfel bestimmen deine Schritte. Pasch gibt einen Extrazug.</span></div><div class="rule-tile"><b>🏡 Kaufen & kassieren</b><span>Freie Grundstücke kannst du kaufen. Landet jemand dort, zahlt er dir Miete.</span></div><div class="rule-tile"><b>🏠 Häuser bauen</b><span>Besitze eine ganze Farbgruppe. Baue gleichmäßig und erhöhe so die Miete.</span></div><div class="rule-tile"><b>🎴 Ereigniskarten</b><span>Jede Karte zeigt groß, was passiert und welcher Geldbetrag gutgeschrieben oder abgezogen wird.</span></div></div><ul>
+function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Ziel:</b> Kaufe Grundstücke der Region, kassiere Miete und lass alle anderen pleitegehen. Wer zuletzt übrig bleibt, gewinnt.</li>
 <li><b>Zug:</b> Würfeln und ziehen. Auf freien Grundstücken, Bahnhöfen und Bahnen kannst du kaufen – sonst wird <b>versteigert</b> (alle bieten, Mindestschritt +10/+50/+100).</li>
-<li><b>Miete:</b> Gehört das Feld einem Mitspieler, zahlst du die Miete aus der Grundstückskarte. Eine komplette Farbgruppe verdoppelt die Grundmiete. Häuser und Hotels erhöhen sie deutlich – die genaue Staffel siehst du beim Antippen jedes Grundstücks.</li>
-<li><b>Bauen:</b> Mit einer kompletten, nicht beliehenen Farbgruppe kannst du bauen. Verteile Häuser möglichst gleichmäßig: Auf einem Grundstück darf höchstens ein Haus mehr stehen als auf einem anderen derselben Gruppe. Nach 4 Häusern kannst du zum Hotel aufrüsten. Tippe bei „Meine Grundstücke“ auf 🏠+, um ein Haus zu bauen; die Baukosten stehen auf der Grundstückskarte.</li>
+<li><b>Miete:</b> Gehört das Feld einem Mitspieler, zahlst du Miete. Besitzt jemand eine ganze Farbgruppe, verdoppelt sich die Miete.</li>
+<li><b>Bauen:</b> Mit einer kompletten Farbgruppe kannst du Häuser (bis 4) und dann ein Hotel bauen – immer gleichmäßig verteilt. Die Bank hat nur 32 Häuser und 12 Hotels.</li>
 <li><b>Pasch:</b> Du würfelst nochmal. Dreimal in Folge Pasch führt in den Stau.</li>
 <li><b>Stau:</b> Rauskommen per Pasch, 50 € oder Freikarte. Nach 3 Runden zahlst du 50 €.</li>
 <li><b>Ereignisfelder 🎴:</b> Zufällige Karten mit Geld, Reisen oder Stau.</li>
@@ -633,7 +574,7 @@ function helpHtml(){ return `<h3>📖 So funktioniert das Spiel</h3><div class="
 <li><b>Kredit:</b> 200 € von der Bank, 220 € Rückzahlung (max. 660 € Schulden).</li>
 <li><b>Handel 🤝:</b> Grundstücke und Geld mit Mitspielern tauschen.</li>
 <li><b>Pleite:</b> Bei Minus verkaufen, beleihen, handeln – oder aufgeben.</li>
-<li><b>Bedienung:</b> Feld antippen = große Grundstücks- und Mietübersicht. Ereigniskarten erscheinen als großes Fenster. Leertaste = würfeln. Code-Button teilt einen Einladungslink. Am Handy das Gerät quer halten.</li>
+<li><b>Bedienung:</b> Feld antippen = Infokarte. Leertaste = würfeln. Code-Button teilt einen Einladungslink. Am Handy das Gerät quer halten.</li>
 <li><b>Mehrspieler:</b> „Mit Freunden spielen“, Code oder Link teilen, in der Lobby Startgeld wählen und starten. Bis zu 6 Spieler, auch gemischt mit Computergegnern.</li></ul>`; }
 function setHtml(){
   const seg=(k,o)=>o.map(([v,l])=>`<button class="${ST[k]===v?'':'sec'}" onclick="setSt('${k}',${typeof v==='string'?"'"+v+"'":v})">${l}</button>`).join(' ');
@@ -644,10 +585,6 @@ function setHtml(){
 <div class="set"><span>🔠 Brett-Schrift</span><span>${seg('big',[[0,'Normal'],[1,'Groß']])}</span></div>
 <div class="set"><span>🤖 Computer-Tempo</span><span>${seg('spd',[[2200,'Langsam'],[1300,'Normal'],[600,'Schnell']])}</span></div>
 <div class="set"><span>⛶ Vollbild</span><button class="sec" onclick="fsc()">Umschalten</button></div>
-<div class="set"><span>💾 Spielstände sichern</span><button class="sec" onclick="exportBackup()">Sicherung exportieren</button></div>
-<div class="set"><span>📥 Sicherung wiederherstellen</span><button class="sec" onclick="$('backupFile').click()">Datei importieren</button></div>
-<input id="backupFile" type="file" accept="application/json,.json" style="display:none" onchange="importBackup(this.files[0]);this.value=''">
-<div class="backup-note">Exportiert deine lokal gespeicherten Partien als JSON-Datei. Bewahre die Datei sicher auf. Ein Import ergänzt lokale Spielstände und überschreibt keine Server-Partien.</div>
 <div class="set"><span>🛈 Einstellungen gelten nur auf diesem Gerät. Spielregeln (Startgeld, Topf) stellt der Ersteller in der Lobby ein.</span></div>
 ${S?'<button class="danger" onclick="leaveGame()">Spiel verlassen</button>':''}`; }
 function draftHtml(){
@@ -661,46 +598,11 @@ function draftHtml(){
   }
   return h+`<button ${TR.to&&(TR.gf.length+TR.gt.length+TR.mf+TR.mt)>0?'':'disabled'} onclick="sendTrade()">Angebot senden</button><button class="sec" onclick="TR=null;render()">Abbrechen</button>`;
 }
-function gameStatsHtml(){
-  const alive=S.players.filter(x=>!x.out), total=F.filter(f=>['prop','rail','util'].includes(f[1])).length;
-  const owned=Object.keys(S.owners||{}).length, buildings=Object.values(S.houses||{}).reduce((a,b)=>a+(Number(b)||0),0);
-  const ranked=[...S.players].map(q=>({q,worth:nw(q),props:owns(q.id).length,build:owns(q.id).reduce((n,i)=>n+H(i),0)})).sort((a,b)=>b.worth-a.worth);
-  const max=Math.max(1,...ranked.map(x=>Math.max(0,x.worth)));
-  return `<div class="md wide"><h3>📊 Spielübersicht</h3><div class="stat-grid"><div class="stat-tile"><b>${alive.length}/${S.players.length}</b><span>Spieler noch im Spiel</span></div><div class="stat-tile"><b>${owned}/${total}</b><span>Felder in Spielerbesitz</span></div><div class="stat-tile"><b>${buildings}</b><span>Gebäude insgesamt</span></div><div class="stat-tile"><b>${S.pot||0} €</b><span>Rastplatz-Topf</span></div></div><h3>🏆 Vermögens-Rangliste</h3>${ranked.map((x,i)=>`<div class="rank-row"><b>${['🥇','🥈','🥉'][i]||(i+1)+'.'}</b><div><b>${esc(x.q.name)} ${x.q.id===me?'(du)':''}</b><div class="barline"><i style="width:${Math.max(0,x.worth)/max*100}%"></i></div><small>${x.props} Grundstücke · ${x.build} Gebäude</small></div><strong>${x.worth} €</strong></div>`).join('')}<div class="backup-note">Das Vermögen umfasst Bargeld abzüglich Kreditschulden sowie den geschätzten Wert von Grundstücken und Gebäuden. Es ist eine Spielübersicht, keine Auszahlungssumme.</div></div>`;
-}
-function portfolioHtml(){
-  const rows=Object.keys(S.owners||{}).map(Number).sort((a,b)=>a-b).map(i=>{
-    const owner=S.owners[i], f=F[i], h=H(i), rent=rentOf(i,7);
-    return `<div class="port-row"><div><b>${esc(f[0])}</b><small>${esc(nm(owner))} · ${f[4]?'Grundstück':f[1]==='rail'?'Bahnhof':'Versorgung'} · ${h===5?'Hotel':h?h+' Haus/Häuser':'ohne Gebäude'}${S.mort[i]?' · beliehen':''}</small></div><div style="text-align:right"><b>${S.mort[i]?'0':rent+' €'}</b><small>Miete${f[1]==='util'?' bei 7 Augen':''}</small><button class="sec" onclick="ui(null);V=${i};render()">Details</button></div></div>`;
-  }).join('');
-  return `<div class="md wide"><h3>🏘️ Grundstücks-Übersicht</h3><div class="backup-note">Alle gekauften Grundstücke, Bahnhöfe und Versorgungswerke. Tippe auf „Details“, um die Mietstaffel und Baukosten zu sehen.</div>${rows||'<div class="backup-note">Noch keine Felder wurden gekauft.</div>'}</div>`;
-}
-function historyHtml(){return `<div class="md wide"><h3>📜 Spielverlauf</h3><div class="backup-note">Die letzten ${S.log.length} gespeicherten Ereignisse.</div><div class="log" style="max-height:60dvh">${S.log.map((x,i)=>`<div>${i===0?'🔔 ':'• '}${esc(x)}</div>`).join('')}</div></div>`;}
-function exportBackup(){
-  const payload={app:'Spital-Opoly',version:2,exportedAt:new Date().toISOString(),games:localGames()};
-  if(S&&code&&!payload.games.some(x=>x.code===code)) payload.games.unshift({code,state:S,updated_at:new Date().toISOString()});
-  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}), url=URL.createObjectURL(blob), a=document.createElement('a');
-  a.href=url;a.download='spital-opoly-sicherung-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
-function importBackup(file){
-  if(!file)return;const reader=new FileReader();reader.onload=()=>{try{
-    const data=JSON.parse(reader.result), list=Array.isArray(data)?data:data.games;
-    if(!Array.isArray(list))throw new Error('Keine gültige Sicherungsdatei.');
-    let count=0;for(const g of list){if(g&&typeof g.code==='string'&&g.state&&Array.isArray(g.state.players)&&g.state.players.length<=6&&g.state.owners){saveLocal(g.code.toUpperCase(),g.state);count++;}}
-    if(!count)throw new Error('Keine gültigen Spielstände gefunden.');
-    alert(count+' Spielstand/Spielstände wurden importiert.');if(!S)render();
-  }catch(e){alert('Import fehlgeschlagen: '+e.message);}};reader.readAsText(file);
-}
 function modal(){
-  if(U) { let body=U==='help'?helpHtml():U==='set'?setHtml():U==='stats'?gameStatsHtml():U==='portfolio'?portfolioHtml():U==='history'?historyHtml():setHtml();
-    if(body.includes('class="md wide"')){ const at=body.lastIndexOf('</div>'); body=body.slice(0,at)+'<button class="sec" onclick="ui(null)">Schließen</button>'+body.slice(at); return `<div class="ov" onclick="if(event.target===this)ui(null)">${body}</div>`; }
-    return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${body}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
-  }
+  if(U) return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${U==='help'?helpHtml():setHtml()}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
   if(!S) return '';
   const t=S.trade; let h='';
-  if(S.eventCard){ const e=S.eventCard; h=`<div class="event-card"><div class="stamp">${e.icon||'🎴'}</div><div class="eyebrow">Ereigniskarte · ${esc(e.player||'')}</div><h2>${esc(e.title)}</h2><p class="story">${esc(e.detail)}</p><div class="impact">${esc(e.impact)}</div><div class="hint">Die Kartenwirkung wurde bereits angewendet.</div><button onclick="closeEvent()">Verstanden · weiter</button></div>`; }
-  else if(S.actionNotice){ const e=S.actionNotice; h=`<div class="event-card" style="border-color:var(--sp)"><div class="stamp">${e.icon||'✨'}</div><div class="eyebrow">Spielaktion</div><h2>${esc(e.title)}</h2><p class="story">${esc(e.detail)}</p><div class="impact">${esc(e.impact)}</div><button onclick="closeEvent()">Alles klar</button></div>`; }
-  else if(V!==null) h=cardHtml(V);
+  if(V!==null) h=cardHtml(V);
   else if(TR) h=draftHtml();
   else if(t&&t.to===me) h=`<h3>🤝 Handelsangebot von ${nm(t.from)}</h3><div>Du bekommst: ${plist(t.gf)}${t.mf?' + '+t.mf+' €':''}</div><div>Du gibst: ${plist(t.gt)}${t.mt?' + '+t.mt+' €':''}</div><button onclick="acceptTrade()">Annehmen</button><button class="sec" onclick="declineTrade()">Ablehnen</button>`;
   else if(t&&t.from===me) h=`<h3>🤝 Warte auf ${nm(t.to)}…</h3><button class="sec" onclick="declineTrade()">Zurückziehen</button>`;
@@ -733,7 +635,7 @@ function render(){
     else mid+=`<div>${MP().em} ${MP().n} · Startgeld ${O.money} € · Topf ${O.pot===0?'aus':'an'}</div><div>Der Ersteller startet das Spiel.</div>`; }
   else if(S.phase==='over'){
     const rk=[...S.players].sort((a,b)=>(a.out-b.out)||nw(b)-nw(a));
-    mid+='<div class="turn">'+S.log[0]+'</div>'+rk.map((q,i)=>`<div>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${q.name} · ${q.out?'pleite':nw(q)+' € Vermögen'}</div>`).join('');
+    recStat(rk); mid+='<div class="turn">'+S.log[0]+'</div>'+rk.map((q,i)=>`<div>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${q.name} · ${q.out?'pleite':nw(q)+' € Vermögen'}</div>`).join('');
     if(host) mid+='<button class="go" onclick="rematch()">🔄 Neue Runde</button>'; }
   else if(A){
     mid+=`<div>🔨 Versteigerung: ${F[A.i][0]}</div><div>Gebot: ${A.bid} €${A.who?' ('+nm(A.who)+')':''}</div>`;
@@ -749,7 +651,7 @@ function render(){
       mid+=`<button class="go" onclick="roll()">${p.jail?'Pasch versuchen':S.dbl?'Nochmal würfeln':'Würfeln'}</button>`;
     }
     if(mine&&S.phase==='act'){
-      if(S.pending!=null) mid+=`<div class="action-note"><div class="eyebrow">Freies Feld entdeckt</div><h3>🏡 ${F[S.pending][0]}</h3><p>Dieses Grundstück gehört noch der Bank. Kaufst du es, kassierst du künftig Miete von Mitspielern, die hier landen. Eine ganze Farbgruppe ermöglicht dir später den Hausbau.</p><div class="bigprice">${F[S.pending][2]} €</div><button onclick="buy()" ${p.money<F[S.pending][2]?'disabled':''}>Grundstück kaufen</button><button class="sec" onclick="startAuction()">Nicht kaufen – versteigern</button></div>`;
+      if(S.pending!=null) mid+=`<button onclick="buy()" ${p.money<F[S.pending][2]?'disabled':''}>${F[S.pending][0]} kaufen (${F[S.pending][2]} €)</button><button class="sec" onclick="startAuction()">Versteigern</button>`;
       else mid+=`<button class="sec" onclick="endTurn()" ${p.money<0?'disabled':''}>${S.dbl?'Nochmal würfeln':'Zug beenden'}</button>`;
       if(p.money<0) mid+='<div>Im Minus! Hypothek, Kredit, Handel – oder</div><button style="background:#c62828" onclick="giveUp()">Aufgeben</button>';
     }
@@ -766,7 +668,7 @@ function render(){
     ${!S.mort[i]&&!grp(i).some(k=>H(k))?`<button class="sec" onclick="mortgage(${i})" title="Hypothek">Hyp.</button>`:''}
     ${S.mort[i]?`<button onclick="unmortgage(${i})" ${p.money<Math.ceil(F[i][2]*.55)?'disabled':''}>Lösen</button>`:''}</span>`:''}</div>`).join('');
   app.innerHTML=`${hdr()}<div class="wrap"><div class="rot">📱 Tipp: Handy quer halten für das beste Spielbrett</div><div class="board">${cells}<div class="mid"><div class="panel">${mid}</div></div></div>
-    <div class="side">${pls}${bank}<h3 style="font-size:.95rem">Meine Grundstücke</h3><div class="sub">🏠+ Haus bauen · 🏠− Haus verkaufen · Hyp. Grundstück beleihen. Bauen geht nur mit kompletter Farbgruppe und gleichmäßiger Verteilung.</div>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+esc(l)+'</div>').join('')}</div><div class="row"><button class="sec" onclick="ui('stats')">📊 Statistik</button><button class="sec" onclick="ui('portfolio')">🏘️ Besitz</button></div><button class="sec" onclick="exportBackup()">💾 Spielstand sichern</button><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
+    <div class="side">${pls}${bank}<h3 style="font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
 }
 
 
@@ -777,7 +679,7 @@ async function auth(path,body){
   const r=await fetch(new URL(SB_URL).origin+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
   const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.msg||j.error_description||j.message||('Fehler '+r.status)); return j; }
 function setSess(j){ SESS={at:j.access_token,rt:j.refresh_token,uid:j.user.id,email:j.user.email,name:(j.user.user_metadata||{}).name||'',exp:Date.now()+(j.expires_in||3600)*1000};
-  localStorage.sess=JSON.stringify(SESS); me=SESS.uid; localStorage.removeItem('gcode'); if(SESS.name) localStorage.nm=SESS.name; W='menu'; AM=''; loadMine(); render(); }
+  localStorage.sess=JSON.stringify(SESS); me=SESS.uid; localStorage.removeItem('gcode'); if(SESS.name) localStorage.nm=SESS.name; { const ms=(j.user.user_metadata||{}).stats; if(ms&&ms.g>getStats().g) localStorage[stKey()]=JSON.stringify(ms); } W='menu'; AM=''; loadMine(); render(); }
 async function doAuth(){
   const e=$('ae').value.trim(),p=$('ap').value,n=$('an')?$('an').value.trim().replace(/[<>&"'`]/g,'').slice(0,14):''; AF={e,n}; AM='';
   if(!e||p.length<6){ AM='Bitte E-Mail und Passwort (mind. 6 Zeichen) eingeben.'; return render(); }
@@ -789,9 +691,18 @@ async function doAuth(){
   }catch(x){ AM=/invalid login/i.test(x.message)?'E-Mail oder Passwort falsch.':x.message; render(); } }
 function guest(){ localStorage.guest=1; W='menu'; render(); }
 function logout(){ SESS=null; localStorage.removeItem('sess'); localStorage.removeItem('guest'); me=gid; MINE=[]; U=null; W='welcome'; render(); }
-async function loadMine(){ if(!SESS||!READY) return;
-  try{ MINE=await api('GET','?select=code,state,updated_at&order=updated_at.desc&limit=8&state=cs.'+encodeURIComponent(JSON.stringify({players:[{id:me}]}))); }catch(e){ MINE=[]; }
+const mg=()=>{try{return JSON.parse(localStorage.mg||'[]')}catch(e){return[]}};
+async function loadMine(){ if(!READY) return; await 0;
+  try{ if(SESS) MINE=await api('GET','?select=code,state,updated_at&order=updated_at.desc&limit=8&state=cs.'+encodeURIComponent(JSON.stringify({players:[{id:me}]})));
+    else{ const l=mg(); MINE=l.length?await api('GET','?select=code,state,updated_at&order=updated_at.desc&code=in.('+l.join(',')+')'):[]; } }catch(e){ MINE=[]; }
   if(!S) render(); }
+const stKey=()=>'stats_'+me;
+const getStats=()=>{try{return JSON.parse(localStorage[stKey()]||'{"g":0,"w":0}')}catch(e){return{g:0,w:0}}};
+const stTxt=()=>{const t=getStats();return t.g?' · 🏆 '+t.w+'/'+t.g+' Siege':''};
+function confetti(){ for(let i=0;i<40;i++){ const e=document.createElement('div'); e.className='cf'; e.textContent=['🎉','⭐','🪙','🎲'][i%4]; e.style.left=Math.random()*100+'vw'; e.style.animationDelay=Math.random()*1.5+'s'; document.body.appendChild(e); setTimeout(()=>e.remove(),5200); } }
+function recStat(rk){ const k='rec_'+code; if(localStorage[k]) return; localStorage[k]=1; const t=getStats(); t.g++; const won=rk[0]&&rk[0].id===me; if(won){ t.w++; confetti(); }
+  localStorage[stKey()]=JSON.stringify(t);
+  if(SESS) fetch(new URL(SB_URL).origin+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+SESS.at,'Content-Type':'application/json'},body:JSON.stringify({data:{name:SESS.name,stats:t}})}).catch(()=>{}); }
 (async()=>{ if(SESS&&SESS.rt&&Date.now()>SESS.exp-60000){ try{ const j=await auth('token?grant_type=refresh_token',{refresh_token:SESS.rt});
     SESS.at=j.access_token; SESS.rt=j.refresh_token; SESS.exp=Date.now()+(j.expires_in||3600)*1000; localStorage.sess=JSON.stringify(SESS);
   }catch(e){ if(!S&&/refresh|invalid|not found/i.test(e.message)) logout(); } } loadMine(); })();
@@ -799,18 +710,16 @@ function nextMap(){ const ids=Object.keys(MAPS); S.map=ids[(ids.indexOf(S.map||'
 const acctRow=()=>`<div class="set"><span>👤 ${SESS?esc(SESS.name||SESS.email)+' (angemeldet)':'Gast – Fortschritt nur auf diesem Gerät'}</span>${S?'':SESS?'<button class="sec" onclick="logout()">Abmelden</button>':'<button class="sec" onclick="U=null;W=\'login\';render()">Anmelden</button>'}</div>`;
 const rotHtml=()=>`<div class="rotov${RO?'':' show'}"><div class="ph">📱</div><b>Bitte das Handy quer halten</b><div>So passt das Spielbrett am besten auf den Bildschirm.</div><button class="sec" style="color:#fff" onclick="RO=1;render()">Trotzdem hochkant spielen</button></div>`;
 const hills=()=>`<svg class="hill" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><polygon fill="var(--r2)" points="0,220 0,160 120,110 200,150 320,80 430,150 540,100 660,150 760,120 800,140 800,220"/><polygon fill="#fff" points="320,80 298,112 314,106 322,118 336,104 352,114"/><polygon fill="var(--r3)" points="0,220 0,190 140,150 260,185 400,140 520,185 680,150 800,180 800,220"/></svg>`;
-const welcomeHtml=()=>`<div class="wel"><div class="sky"></div><span class="cl" style="top:7%;animation-delay:-8s">☁️</span><span class="cl" style="top:20%;font-size:2rem;animation-duration:60s;animation-delay:-35s">☁️</span>${hills()}
-<div class="box"><div><div style="font-size:2.4rem"><span class="fd">🎲</span> <span class="fd" style="animation-delay:-1s">🏔️</span> <span class="fd" style="animation-delay:-2s">🚂</span></div><h1>Spital-Opoly</h1><p class="tag">Würfeln · Kaufen · Verhandeln<br>${Object.keys(MAPS).length} Karten · bis zu 6 Spieler · Computergegner</p></div>
-<div class="cta"><button class="go" onclick="REG=0;W='login';render()">🔐 Anmelden / Registrieren</button><button onclick="guest()">👤 Als Gast fortfahren</button><div class="sub">Mit Konto wird dein Fortschritt gespeichert und ist auf jedem Gerät verfügbar. Als Gast bleibt er nur auf diesem Gerät.</div></div></div></div>`;
+const welcomeHtml=()=>`<div class="wel"><div class="sky"></div><div class="stars"></div><span class="cl" style="top:7%;animation-delay:-8s">☁️</span><span class="cl" style="top:20%;font-size:2rem;animation-duration:60s;animation-delay:-35s">☁️</span>${hills()}
+<div class="box"><div><div style="font-size:2.4rem"><span class="fd">🎲</span> <span class="fd" style="animation-delay:-1s">🏔️</span> <span class="fd" style="animation-delay:-2s">🚂</span></div><h1>Spital-Opoly</h1><p class="tag">Würfeln · Kaufen · Verhandeln</p><div class="mpv">${Object.values(MAPS).map(m=>`<span>${m.em} ${m.n}</span>`).join('')}</div></div>
+<div class="cta"><button class="go" onclick="REG=0;W='login';render()">🔐 Anmelden / Registrieren</button><button onclick="guest()">👤 Als Gast fortfahren</button><div class="sub">Mit Konto wird dein Fortschritt gespeichert und ist auf jedem Gerät verfügbar. Als Gast bleibt er auf diesem Gerät.</div><div class="feat"><span>📱 Querformat</span><span>🤖 Computer</span><span>👥 bis 6 Spieler</span><span>${Object.keys(MAPS).length} Karten</span></div></div></div></div>`;
 const loginHtml=()=>`<div class="wel"><div class="sky"></div>${hills()}<div class="box" style="max-width:380px;grid-template-columns:1fr;text-align:center"><h1 style="font-size:2.4rem">${REG?'Konto erstellen':'Anmelden'}</h1><div class="cta">${REG?`<input id="an" placeholder="Dein Name" maxlength="14" autocomplete="nickname" value="${esc(AF.n)}">`:''}<input id="ae" type="email" inputmode="email" placeholder="E-Mail" autocomplete="email" value="${esc(AF.e)}"><input id="ap" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="${REG?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')doAuth()"><div class="sub" style="color:${AM[0]==='✉'?'var(--sp)':'var(--red)'}">${esc(AM)}</div><button onclick="doAuth()">${REG?'Registrieren':'Anmelden'}</button><button class="sec" onclick="REG=${REG?0:1};AM='';render()">${REG?'Ich habe schon ein Konto':'Neu hier? Konto erstellen'}</button><button class="sec" onclick="AM='';W='welcome';render()">← Zurück</button></div></div></div>`;
 function menuHtml(){ const m=MAPS[SEL];
-  const mc=Object.keys(MAPS).map(k=>`<button class="mp ${k===SEL?'on':''}" onclick="SEL='${k}';localStorage.mp=SEL;render()"><i>${MAPS[k].em}</i><b>${MAPS[k].n}</b></button>`).join('');
-  const cloudMine=MINE.filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{ const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;
-    return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'läuft ▶'}</span></button>`; });
-  const localMine=localGames().filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'lokal ▶'}</span></button>`;});
-  const seen=new Set(MINE.map(g=>g.code)); const mine=[...cloudMine,...localMine.filter(x=>{const m=x.match(/enter\('([A-Z0-9]+)'\)/);return !m||!seen.has(m[1]);})].join('');
+  const mc=Object.keys(MAPS).map(k=>`<button class="mp ${k===SEL?'on':''}" onclick="SEL='${k}';localStorage.mp=SEL;render()"><i>${MAPS[k].em}</i><b>${MAPS[k].n}</b><small>${MAPS[k].f.filter(f=>f[1]==='prop').length} Orte</small></button>`).join('');
+  const mine=MINE.filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{ const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;
+    return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'läuft ▶'}</span></button>`; }).join('');
   return `${hdr()}<div class="hero"><div><h1>Spital-Opoly</h1><p>${m.em} ${m.ds}</p></div><div class="start">
-  <div class="acc"><span>${SESS?'👤 '+esc(SESS.name||SESS.email):'👤 Gast · Fortschritt nur hier'}</span>${SESS?'<button class="sec ib" onclick="logout()">Abmelden</button>':'<button class="sec ib" onclick="W=\'login\';render()">Anmelden</button>'}</div>
+  <div class="acc"><span>${SESS?'👤 '+esc(SESS.name||SESS.email):'👤 Gast · Fortschritt nur hier'}${stTxt()}</span>${SESS?'<button class="sec ib" onclick="logout()">Abmelden</button>':'<button class="sec ib" onclick="W=\'login\';render()">Anmelden</button>'}</div>
   ${mine?`<label>Meine Spiele (gespeichert)</label><div class="mine">${mine}</div>`:''}
   <label for="nm">Dein Name</label><input id="nm" placeholder="z. B. Sepp" maxlength="14" value="${esc(localStorage.nm||(SESS&&SESS.name)||'')}" oninput="localStorage.nm=this.value">
   <label>Karte wählen</label><div class="maps">${mc}</div>
@@ -820,10 +729,9 @@ function menuHtml(){ const m=MAPS[SEL];
   <div class="or">Du hast einen Code bekommen?</div>
   <div class="row"><input id="cd" placeholder="ABCD" maxlength="4" aria-label="Spielcode"><button class="sec" onclick="enter($('cd').value)">Beitreten</button></div>
   <div class="row"><button class="sec" onclick="ui('help')">📖 Anleitung</button><button class="sec" onclick="ui('set')">⚙️ Einstellungen</button></div></div></div>${modal()}`; }
-addEventListener('pagehide',()=>{ if(S&&code) saveLocal(); });
-addEventListener('online',()=>{ if(S&&code) save().catch(()=>{}); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S){ try{ navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){} } });
 addEventListener('orientationchange',()=>setTimeout(render,250));
+document.addEventListener('gesturestart',e=>e.preventDefault());
 
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&(U||V!==null)){ U=null; V=null; render(); }
