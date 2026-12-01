@@ -67,14 +67,39 @@ const COL = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00'];
 const G = {b:'#8d5a3b',l:'#81d4fa',p:'#f06292',o:'#ff9800',r:'#e53935',y:'#fdd835',g:'#2e7d32',d:'#1a237e'};
 // [Name, Typ, Preis, Miete, Farbe]
 const F = [
-['Start','go'],['Hauptstraße','prop',60,4,'b'],['Ereignis','ch'],['Marktplatz','prop',60,8,'b'],['Gemeindesteuer','tax',200],
-['Bahnhof Spital','rail',200],['Kirchenplatz','prop',100,12,'l'],['Ereignis','ch'],['Schulweg','prop',100,12,'l'],['Bahnhofstraße','prop',120,16,'l'],
-['Stau am Pass','jail'],['Gleinkersee','prop',140,20,'p'],['Lift Wurzeralm','util',150],['Seeweg','prop',140,20,'p'],['Badeplatz','prop',160,24,'p'],
-['Bahnhof Windischgarsten','rail',200],['Frauenberg','prop',180,28,'o'],['Ereignis','ch'],['Stiftskirche','prop',180,28,'o'],['Stiftsplatz','prop',200,32,'o'],
-['Rastplatz','free'],['Bosruck','prop',220,36,'r'],['Ereignis','ch'],['Bosrucktunnel','prop',220,36,'r'],['Pyhrnpass','prop',240,40,'r'],
-['Bahnhof Hinterstoder','rail',200],['Hinterstoder','prop',260,44,'y'],['Vorderstoder','prop',260,44,'y'],['Lift Hinterstoder','util',150],['Hössbauer','prop',280,48,'y'],
-['Ab in den Stau!','goj'],['Wurzeralm','prop',300,52,'g'],['Sengsengebirge','prop',300,52,'g'],['Ereignis','ch'],['Warscheneck','prop',320,56,'g'],
-['Bahnhof Linz','rail',200],['Ereignis','ch'],['Pyhrn-Priel','prop',350,70,'d'],['Luxussteuer','tax',100],['Panoramablick','prop',400,100,'d']];
+['Start','go'],['Marktplatz Windischgarsten','prop',60,4,'b'],['Ereignis','ch'],['Hauptplatz Kirchdorf','prop',60,8,'b'],['Gemeindesteuer','tax',200],
+['Bahnhof Spital','rail',200],['Maultrommel Molln','prop',100,12,'l'],['Ereignis','ch'],['Sensenmuseum Micheldorf','prop',100,12,'l'],['Klauser Stausee','prop',120,16,'l'],
+['Stau am Pass','jail'],['Schiederweiher','prop',140,20,'p'],['Wurzeralm-Bahn','util',150],['Vogelgesang-Klamm','prop',140,20,'p'],['Gleinkersee','prop',160,24,'p'],
+['Bahnhof Windischgarsten','rail',200],['Hengstpass','prop',180,28,'o'],['Ereignis','ch'],['Stift Schlierbach','prop',180,28,'o'],['Stiftskirche Spital','prop',200,32,'o'],
+['Rastplatz','free'],['Großer Pyhrgas','prop',220,36,'r'],['Ereignis','ch'],['Bosruck','prop',220,36,'r'],['Pyhrnpass','prop',240,40,'r'],
+['Bahnhof Klaus','rail',200],['Hutterer Höss','prop',260,44,'y'],['Haller Mauern','prop',260,44,'y'],['Hössbahn','util',150],['Weltcup-Piste Höss','prop',280,48,'y'],
+['Ab in den Stau!','goj'],['Wurzeralm','prop',300,52,'g'],['Nationalpark Kalkalpen','prop',300,52,'g'],['Ereignis','ch'],['Warscheneck','prop',320,56,'g'],
+['Bahnhof Kirchdorf','rail',200],['Ereignis','ch'],['Stodertal','prop',350,70,'d'],['Luxussteuer','tax',100],['Großer Priel','prop',400,100,'d']];
+const DESC = {
+'Marktplatz Windischgarsten':'Das Zentrum von Windischgarsten, dem Hauptort im Becken zwischen Pyhrnpass und Hengstpass.',
+'Hauptplatz Kirchdorf':'Das Zentrum von Kirchdorf an der Krems, dem Hauptort des Bezirks.',
+'Maultrommel Molln':'Molln ist für seine Maultrommeln bekannt, ein traditionelles Handwerk der Region.',
+'Sensenmuseum Micheldorf':'Micheldorf war ein Zentrum der Sensenschmiede. Das Sensenschmiedemuseum erinnert daran.',
+'Klauser Stausee':'Der Stausee an der Steyr bei Klaus an der Pyhrnbahn.',
+'Schiederweiher':'Beliebter kleiner See in Hinterstoder mit Blick auf die Berge des Toten Gebirges.',
+'Vogelgesang-Klamm':'Die wildromantische Klamm bei Spital am Pyhrn.',
+'Gleinkersee':'Der Bergsee bei Spital am Pyhrn, ein beliebter Badesee und Naturjuwel.',
+'Hengstpass':'Passstraße bei Rosenau am Hengstpass, Zugang zu Wandergebieten und den Kalkalpen.',
+'Stift Schlierbach':'Zisterzienserstift in Schlierbach, bekannt für Käserei und Glasmalerei.',
+'Stiftskirche Spital':'Die barocke Stiftskirche in Spital am Pyhrn, das Wahrzeichen des Ortes.',
+'Großer Pyhrgas':'Markanter Gipfel (2244 m) in den Haller Mauern über Spital am Pyhrn.',
+'Bosruck':'Der Gebirgszug am Pyhrnpass, durch den der Bosrucktunnel führt.',
+'Pyhrnpass':'Alte Handels- und Pilgerroute zwischen Oberösterreich und der Steiermark.',
+'Hutterer Höss':'Almgebiet bei Hinterstoder, Ausgangspunkt für Wanderungen.',
+'Haller Mauern':'Felswände und Wandergebiet über Spital am Pyhrn.',
+'Weltcup-Piste Höss':'Hinterstoder war schon mehrfach Gastgeber von Ski-Weltcup-Rennen.',
+'Wurzeralm':'Das Hochplateau über Spital am Pyhrn, Wander- und Skigebiet.',
+'Nationalpark Kalkalpen':'Großes Schutzgebiet mit Wäldern und Bergen, das an die Region grenzt.',
+'Warscheneck':'Gebirgsstock (2388 m) zwischen Spital am Pyhrn und Hinterstoder.',
+'Stodertal':'Das Tal von Vorder- und Hinterstoder mit Blick auf den Großen Priel.',
+'Großer Priel':'Höchster Gipfel des Toten Gebirges (2515 m) und Namensgeber der Region Pyhrn-Priel.',
+'Wurzeralm-Bahn':'Die Bahn auf die Wurzeralm bei Spital am Pyhrn.',
+'Hössbahn':'Die Bahn auf die Höss in Hinterstoder.'};
 const TK=['🚜','🚂','⛷️','🐄','🍺','🔔'];
 const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],
 ['Rücke vor zum Start (+200 €)','t',0],['Fahre zur Wurzeralm','t',31],['Fahre zum Pyhrnpass','t',24],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],
@@ -108,7 +133,7 @@ async function poll(){
   if(!code||saving) return;
   try{
     const d=await api('GET','?code=eq.'+code+'&select=state');
-    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ last=j; S=d[0].state; render(); } }
+    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ last=j; S=d[0].state; if(!S.players.find(x=>x.id===me)){ alert('Du bist nicht mehr in diesem Spiel.'); return leave(); } render(); } }
   }catch(e){}
 }
 setInterval(poll,1500);
@@ -127,10 +152,11 @@ async function enter(c){
   render();
 }
 
-async function create(){
+async function create(bot){
   const c=Math.random().toString(36).slice(2,6).toUpperCase();
   const st={players:[{id:me,name:$('nm').value||'Spieler',color:COL[0],tk:TK[0],pos:0,money:1500,jail:0,out:false}],
     turn:0,owners:{},bh:32,bt:12,pot:0,trade:null,houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
+  if(bot) st.players.push(mkBot(st.players));
   try{ await api('POST','',{code:c,state:st},'return=minimal'); }
   catch(e){ return alert('Fehler: '+e.message); }
   enter(c);
@@ -143,7 +169,7 @@ const full=(id,i)=>grp(i).length>0&&grp(i).every(k=>S.owners[k]===id);
 const H=i=>S.houses[i]||0;
 const hname=n=>n===5?'Hotel':n+' Haus'+(n>1?'häuser':'');
 
-function start(){ S.phase='roll'; log('Das Spiel beginnt!'); save(); }
+function start(){ if(S.players.length<2) return; S.phase='roll'; log('Das Spiel beginnt!'); save(); }
 function pay(p,to,amt){ p.money-=amt; if(to) S.players.find(x=>x.id===to).money+=amt; }
 function rentOf(i,s){
   const f=F[i],o=S.owners[i];
@@ -203,15 +229,92 @@ function buy(){ const p=cur(), f=F[S.pending]; if(p.money<f[2]) return;
 function startAuction(){ S.auction={i:S.pending,bid:0,who:null,out:[]}; S.pending=null; log('Versteigerung: '+F[S.auction.i][0]); save(); }
 function bid(n){ S.auction.bid+=n; S.auction.who=me; save(); }
 function passA(){ S.auction.out.push(me); chkA(); }
-function chkA(){
+function chkA(ns){
   const A=S.auction, act=S.players.filter(x=>!x.out&&!A.out.includes(x.id));
   if((A.who&&act.length<=1)||act.length===0){
     if(A.who){ const w=S.players.find(x=>x.id===A.who); w.money-=A.bid; S.owners[A.i]=w.id; log(w.name+' ersteigert '+F[A.i][0]+' für '+A.bid+' €'); }
     else log('Niemand bietet auf '+F[A.i][0]);
     S.auction=null;
   }
-  save();
+  if(!ns) save();
 }
+function mkBot(list){ const n=list.length; return {id:'bot'+Math.random().toString(36).slice(2,6),name:'Computer '+(list.filter(x=>x.bot).length+1),bot:true,color:COL[n],tk:TK[n],pos:0,money:1500,jail:0,out:false}; }
+function addBot(){ if(S.players.length<6){ S.players.push(mkBot(S.players)); save(); } }
+function delBot(){ for(let i=S.players.length-1;i>0;i--) if(S.players[i].bot){ S.players.splice(i,1); break; } S.players.forEach((q,i)=>{q.color=COL[i];q.tk=TK[i];}); save(); }
+
+// Spieler entfernen / Spiel verlassen
+function removePlayer(id){
+  const p=S.players.find(x=>x.id===id); if(!p) return;
+  if(S.phase==='lobby'){ S.players=S.players.filter(x=>x.id!==id); S.players.forEach((q,i)=>{q.color=COL[i];q.tk=TK[i];}); return; }
+  if(p.out||S.phase==='over') return;
+  const wasTurn=S.players[S.turn].id===id, A=S.auction;
+  p.out=true; log(p.name+' hat das Spiel verlassen');
+  for(const k in S.owners) if(S.owners[k]===id){ const h=H(k); if(h===5) S.bt=BT()+1; else S.bh=BH()+h; delete S.owners[k]; delete S.houses[k]; delete S.mort[k]; }
+  if(S.trade&&(S.trade.from===id||S.trade.to===id)) S.trade=null;
+  if(A){ A.out.push(id); if(A.who===id){ A.who=null; A.bid=0; } }
+  const alive=S.players.filter(x=>!x.out);
+  if(alive.length<2||!alive.some(x=>!x.bot)){ S.phase='over'; S.auction=null; log(alive.length?'🏆 '+alive[0].name+' gewinnt!':'Spiel beendet'); }
+  else {
+    if(S.auction) chkA(true);
+    if(wasTurn){ S.dbl=false; S.pending=null; S.nd=0; do{ S.turn=(S.turn+1)%S.players.length; }while(S.players[S.turn].out); S.phase='roll'; }
+  }
+}
+async function leaveGame(){
+  if(!confirm('Spiel wirklich verlassen?')) return;
+  removePlayer(me); await save(); leave();
+}
+function kick(id){ if(confirm(nm(id)+' aus dem Spiel entfernen?')){ removePlayer(id); save(); } }
+
+// Computer-Gegner (läuft im Browser des ersten menschlichen Spielers)
+const val=i=>F[i][2]||0;
+function botStep(){
+  const A=S.auction;
+  if(A){
+    for(const b of S.players.filter(x=>x.bot&&!x.out&&!A.out.includes(x.id))){
+      const v=val(A.i), lim=Math.min(b.money-80,Math.round(v*(1+(S.owners&&grp(A.i).some(k=>S.owners[k]===b.id)?.3:.05))));
+      if(A.who!==b.id){
+        const next=Math.max(A.bid+10,A.bid<v*.5?Math.round(v*.5/10)*10:0);
+        if(next<=lim){ A.bid=next; A.who=b.id; return save(); }
+        A.out.push(b.id); return chkA();
+      }
+    }
+    return;
+  }
+  const t=S.trade, tb=t&&S.players.find(x=>x.id===t.to);
+  if(tb&&tb.bot){ const sm=a=>a.reduce((s,i)=>s+val(i),0), get=sm(t.gf)+t.mf, give=sm(t.gt)+t.mt;
+    return (get>0&&get>=give*1.15)?acceptTrade():declineTrade(); }
+  const p=cur(); if(!p.bot||p.out) return;
+  if(S.phase==='roll'){
+    if(p.jail>0){ if(p.jf>0) return useJf(); if(p.money>=250) return payJail(); }
+    return roll();
+  }
+  if(S.phase==='act'){
+    if(S.pending!=null) return p.money-val(S.pending)>=150?buy():startAuction();
+    const mine=owns(p.id);
+    if(p.money<0){
+      const s=mine.find(i=>F[i][4]&&canSell(i)); if(s!==undefined) return sell(s);
+      const m=mine.find(i=>!S.mort[i]&&!grp(i).some(k=>H(k))); if(m!==undefined) return mortgage(m);
+      return giveUp();
+    }
+    const b=mine.find(i=>F[i][4]&&canBuild(i)&&p.money-HC[F[i][4]]>=250); if(b!==undefined) return build(b);
+    const u=mine.find(i=>S.mort[i]&&p.money>=Math.ceil(val(i)*.55)+500); if(u!==undefined) return unmortgage(u);
+    if(p.debt&&p.money>=800) return repay();
+    endTurn();
+  }
+}
+let busy=false;
+async function botTick(){
+  if(!S||!code||saving||busy||S.phase==='lobby'||S.phase==='over') return;
+  const r=S.players.find(x=>!x.out&&!x.bot); if(!r||r.id!==me||!S.players.some(x=>x.bot&&!x.out)) return;
+  busy=true;
+  try{
+    const d=await api('GET','?code=eq.'+code+'&select=state');
+    if(d&&d[0]){ S=d[0].state; last=JSON.stringify(S); }
+    if(!saving) botStep();
+  }catch(e){}
+  busy=false;
+}
+setInterval(botTick,1300);
 
 const nm=id=>(S.players.find(x=>x.id===id)||{name:'?'}).name;
 // Bank, Bauen, Hypotheken, Kredit
@@ -264,6 +367,7 @@ function leave(){ localStorage.removeItem('gcode'); code=null; S=null; render();
 
 function cardHtml(i){
   const f=F[i], o=S.owners[i]; let t=`<h3 style="margin:0">${f[0]}</h3>`;
+  const ds=DESC[f[0]]||(f[1]==='rail'?'Station an der Pyhrnbahn.':''); if(ds) t+=`<div>${ds}</div>`;
   if(f[4]){ const r=f[3]; t+=`<div style="height:8px;background:${G[f[4]]}"></div><div>Miete: ${r} €<br>Ganze Farbe: ${r*2} €<br>1 Haus: ${r*5} € · 2: ${r*15} € · 3: ${r*30} € · 4: ${r*45} €<br>Hotel: ${r*60} €<br>Haus/Hotel kostet: ${HC[f[4]]} €</div>`; }
   else if(f[1]==='rail') t+='<div>Miete: 25 / 50 / 100 / 200 € (je nach Anzahl Bahnhöfe)</div>';
   else if(f[1]==='util') t+='<div>Miete: 4× Würfelsumme (10× mit beiden Liften)</div>';
@@ -298,6 +402,7 @@ function render(){
   if(!S){
     app.innerHTML=`<div class="lobby"><input id="nm" placeholder="Dein Name" maxlength="14">
       <button onclick="create()">Neues Spiel erstellen</button>
+      <button onclick="create(true)">🤖 Gegen Computer spielen</button>
       <input id="cd" placeholder="Spielcode" maxlength="4" style="text-transform:uppercase">
       <button class="sec" onclick="enter($('cd').value)">Spiel beitreten</button></div>`;
     return;
@@ -314,7 +419,10 @@ function render(){
   const p=cur(), mine=p.id===me, lobby=S.phase==='lobby', A=S.auction, meP=S.players.find(x=>x.id===me)||{money:0,out:true};
   const live=!lobby&&S.phase!=='over';
   let mid=`<b>Spielcode: ${code}</b>`;
-  if(lobby) mid+=`<div>Warte auf Spieler (${S.players.length}/6)…</div>`+(S.players[0].id===me?`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button>`:'<div>Der Ersteller startet das Spiel.</div>');
+  if(lobby){ const host=S.players[0].id===me, nb=S.players.filter(x=>x.bot).length;
+    mid+=`<div>${S.players.map(x=>(x.tk||'')+(x.bot?'🤖':'')+x.name).join(', ')}</div><div>${S.players.length}/6 Spieler · mindestens 2 nötig (Computer zählen mit)</div>`;
+    if(host) mid+=`<div><button class="sec" onclick="addBot()" ${S.players.length>=6?'disabled':''}>🤖 Computer +</button> `+(nb?'<button class="sec" onclick="delBot()">Computer −</button> ':'')+`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button></div>`;
+    else mid+='<div>Der Ersteller startet das Spiel.</div>'; }
   else if(S.phase==='over') mid+='<div>'+S.log[0]+'</div>';
   else if(A){
     mid+=`<div>🔨 Versteigerung: ${F[A.i][0]}</div><div>Gebot: ${A.bid} €${A.who?' ('+nm(A.who)+')':''}</div>`;
@@ -324,7 +432,7 @@ function render(){
     }
   } else {
     const d=S.dice.map(x=>x?FACE[x-1]:'🎲').join(' ');
-    mid+=`<div class="dice" key="${S.log.length}">${d}</div><div>${mine?'Du bist dran':p.name+' ist dran'}${p.jail?' (im Stau)':''}</div>`;
+    mid+=`<div class="dice" key="${S.log.length}">${d}</div><div>${mine?'Du bist dran':(p.bot?'🤖 ':'')+p.name+(p.bot?' denkt nach…':' ist dran')}${p.jail?' (im Stau)':''}</div>`;
     if(mine&&S.phase==='roll'){
       if(p.jail>0){ mid+=`<button class="sec" onclick="payJail()" ${p.money<50?'disabled':''}>50 € zahlen</button>`; if(p.jf>0) mid+='<button class="sec" onclick="useJf()">🔓 Freikarte</button>'; }
       mid+=`<button onclick="roll()">${p.jail?'Pasch versuchen':S.dbl?'Nochmal würfeln':'Würfeln'}</button>`;
@@ -336,7 +444,7 @@ function render(){
     }
     mid+=`<div>🅿️ Topf: ${S.pot||0} €</div>`;
   }
-  const pls=S.players.map((q,i)=>`<div class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}">${q.tk||''} ${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}</div></div>`).join('');
+  const pls=S.players.map((q,i)=>`<div class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}">${q.tk||''}${q.bot?'🤖':''} ${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}</div>${S.players[0].id===me&&!q.bot&&q.id!==me&&!q.out&&live&&i===S.turn?`<button class="sec" onclick="kick('${q.id}')">Entfernen (inaktiv)</button>`:''}</div>`).join('');
   const can=live&&mine&&!A&&!meP.out;
   const bank=`<div class="pl" style="border-color:#888">🏦 <b>Bank</b>: ${BH()} Häuser · ${BT()} Hotels · ${F.filter((f,i)=>f[2]&&!S.owners[i]).length} Grundstücke frei
     ${can?`<div style="margin-top:4px"><button onclick="takeLoan()" ${(p.debt||0)>=660?'disabled':''}>Kredit +200</button> <button class="sec" onclick="repay()" ${!p.debt||p.money<220?'disabled':''}>Tilgen 220</button></div>`:''}
@@ -347,7 +455,7 @@ function render(){
     ${!S.mort[i]&&!grp(i).some(k=>H(k))?`<button class="sec" onclick="mortgage(${i})" title="Hypothek">Hyp.</button>`:''}
     ${S.mort[i]?`<button onclick="unmortgage(${i})" ${p.money<Math.ceil(F[i][2]*.55)?'disabled':''}>Lösen</button>`:''}</span>`:''}</div>`).join('');
   app.innerHTML=`<div class="wrap"><div class="board">${cells}<div class="mid">${mid}</div></div>
-    <div class="side">${pls}${bank}<h3 style="margin:8px 0 4px;font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log" style="margin-top:6px">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" style="margin-top:6px" onclick="leave()">Spiel verlassen</button></div></div>${modal()}`;
+    <div class="side">${pls}${bank}<h3 style="margin:8px 0 4px;font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log" style="margin-top:6px">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" style="margin-top:6px" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}`;
 }
 
 render();
