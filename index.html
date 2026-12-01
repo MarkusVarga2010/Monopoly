@@ -156,6 +156,32 @@ input{-webkit-user-select:text;user-select:text;font-size:16px}
  .side{padding-bottom:env(safe-area-inset-bottom)}.maps .mp{width:92px;padding:6px 4px}.mp i{font-size:1.4rem}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Spital-Opoly – mobile polish and accessibility */
+:root{color-scheme:light dark}
+button,.c{ -webkit-user-select:none; user-select:none }
+button{transition:filter .15s ease,transform .12s ease,box-shadow .15s ease}
+button:hover{filter:brightness(1.07)}
+button:focus-visible,.c:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wel{isolation:isolate}
+.wel .cta{backdrop-filter:blur(12px);border:1px solid color-mix(in srgb,var(--line),transparent 25%)}
+.mp{min-height:84px;border-radius:14px;transition:transform .15s ease,box-shadow .15s ease}
+.mp.on{transform:translateY(-2px)}
+.maps{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.start{border:1px solid color-mix(in srgb,var(--line),transparent 25%)}
+.pl{transition:box-shadow .15s ease,transform .15s ease}
+.pl.act{transform:translateX(2px)}
+.ov{padding:env(safe-area-inset-top) 8px env(safe-area-inset-bottom)}
+.md{overscroll-behavior:contain}
+@media(orientation:landscape) and (max-height:520px){
+ .top{padding-top:2px;padding-bottom:2px}.logo{font-size:1rem}
+ .board{width:min(calc(100dvh - 38px),62vw)}
+ .side{max-height:calc(100dvh - 38px)}
+ .panel{font-size:clamp(8px,2.1vh,12px)}
+}
+@media(max-width:380px){.hero h1{font-size:2.4rem}.start{padding:12px}.row{gap:6px}.row button{padding:.5em .55em}.mp{width:96px}}
+@media(prefers-reduced-motion:reduce){button,.pl,.mp{transition:none}}
+
 </style>
 </head>
 <body>
@@ -261,23 +287,32 @@ const API = READY ? new URL(SB_URL).origin + '/rest/v1/games' : '';
 const HD = {apikey:SB_KEY,'Content-Type':'application/json'};
 if(SB_KEY.startsWith('eyJ')) HD.Authorization='Bearer '+SB_KEY;
 async function api(method,qs,body,prefer){
-  const r=await fetch(API+qs,{method,headers:prefer?{...HD,Prefer:prefer}:HD,body:body?JSON.stringify(body):undefined});
+  const headers={...HD}; if(SESS&&SESS.at) headers.Authorization='Bearer '+SESS.at; if(prefer) headers.Prefer=prefer;
+  const r=await fetch(API+qs,{method,headers,body:body?JSON.stringify(body):undefined});
   const t=await r.text();
   if(!r.ok) throw new Error(r.status+': '+t);
   return t?JSON.parse(t):null;
 }
 let saving=0,last='';
+function localGames(){ try{return JSON.parse(localStorage.opolyGames||'[]')}catch(e){return []} }
+function saveLocal(c=code,state=S){
+  if(!c||!state) return;
+  const a=localGames().filter(x=>x.code!==c);
+  a.unshift({code:c,state:JSON.parse(JSON.stringify(state)),updated_at:new Date().toISOString()});
+  localStorage.opolyGames=JSON.stringify(a.slice(0,12));
+}
 async function save(){
-  render(); saving++;
+  if(!S||!code) return;
+  saveLocal(); render(); saving++;
   try{ await api('PATCH','?code=eq.'+code,{state:S}); last=JSON.stringify(S); }
-  catch(e){ alert('Speichern fehlgeschlagen: '+e.message); }
+  catch(e){ console.warn('Cloud-Speicherung nicht verfügbar; lokaler Spielstand bleibt gespeichert.',e); }
   saving--;
 }
 async function poll(){
   if(!code||saving) return;
   try{
     const d=await api('GET','?code=eq.'+code+'&select=state');
-    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ const o=S&&S.log[0]; last=j; S=d[0].state;syncMap(); if(S.log[0]!==o) fx(S.log[0]); if(!S.players.find(x=>x.id===me)){ alert('Du bist nicht mehr in diesem Spiel.'); return leave(); } render(); } }
+    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ const o=S&&S.log[0]; last=j; S=d[0].state; saveLocal(code,S); syncMap(); if(S.log[0]!==o) fx(S.log[0]); if(!S.players.find(x=>x.id===me)){ alert('Du bist nicht mehr in diesem Spiel.'); return leave(); } render(); } }
   }catch(e){}
 }
 setInterval(poll,1500);
@@ -285,9 +320,12 @@ setInterval(poll,1500);
 async function enter(c){
   let name=(($('nm')&&$('nm').value)||(SESS&&SESS.name)||localStorage.nm||'').replace(/[<>&"'`]/g,'').slice(0,14);
   c=(c||'').trim().toUpperCase(); if(!c) return alert('Bitte Spielcode eingeben');
-  let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ return alert('Fehler: '+e.message); }
-  if(!d||!d[0]){ localStorage.removeItem('gcode'); return alert('Spiel nicht gefunden'); }
-  code=c; localStorage.gcode=c; S=d[0].state;syncMap(); last=JSON.stringify(S);
+  let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ d=null; }
+  const local=localGames().find(x=>x.code===c);
+  if(!d||!d[0]){
+    if(!local){ localStorage.removeItem('gcode'); return alert('Spiel nicht gefunden. Prüfe deine Internetverbindung oder erstelle ein neues Spiel.'); }
+    code=c; localStorage.gcode=c; S=local.state; syncMap(); last=JSON.stringify(S);
+  } else { code=c; localStorage.gcode=c; S=d[0].state; syncMap(); last=JSON.stringify(S); saveLocal(c,S); }
   if(!S.players.find(p=>p.id===me)){
     if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; S=null; localStorage.removeItem('gcode'); return render(); }
     if(!name) name=(prompt('Dein Name?','')||'Spieler').slice(0,14);
@@ -307,8 +345,12 @@ async function create(bots){
     opt:{money:1500,pot:1},turn:0,owners:{},bh:32,bt:12,pot:0,trade:null,houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
   for(let k=0;k<(bots|0);k++) st.players.push(mkBot(st.players));
   try{ await api('POST','',{code:c,state:st},'return=minimal'); }
-  catch(e){ return alert('Fehler: '+e.message); }
-  enter(c);
+  catch(e){
+    code=c; S=st; localStorage.gcode=c; saveLocal(c,st); syncMap(); last=JSON.stringify(S); render();
+    alert('Das Spiel wurde lokal gestartet. Für Mehrspieler und geräteübergreifendes Speichern verbinde dich bitte mit dem Server.');
+    return;
+  }
+  saveLocal(c,st); enter(c);
 }
 
 const HC={b:50,l:50,p:100,o:100,r:150,y:150,g:200,d:200};
@@ -682,8 +724,10 @@ const welcomeHtml=()=>`<div class="wel"><div class="sky"></div><span class="cl" 
 const loginHtml=()=>`<div class="wel"><div class="sky"></div>${hills()}<div class="box" style="max-width:380px;grid-template-columns:1fr;text-align:center"><h1 style="font-size:2.4rem">${REG?'Konto erstellen':'Anmelden'}</h1><div class="cta">${REG?`<input id="an" placeholder="Dein Name" maxlength="14" autocomplete="nickname" value="${esc(AF.n)}">`:''}<input id="ae" type="email" inputmode="email" placeholder="E-Mail" autocomplete="email" value="${esc(AF.e)}"><input id="ap" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="${REG?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')doAuth()"><div class="sub" style="color:${AM[0]==='✉'?'var(--sp)':'var(--red)'}">${esc(AM)}</div><button onclick="doAuth()">${REG?'Registrieren':'Anmelden'}</button><button class="sec" onclick="REG=${REG?0:1};AM='';render()">${REG?'Ich habe schon ein Konto':'Neu hier? Konto erstellen'}</button><button class="sec" onclick="AM='';W='welcome';render()">← Zurück</button></div></div></div>`;
 function menuHtml(){ const m=MAPS[SEL];
   const mc=Object.keys(MAPS).map(k=>`<button class="mp ${k===SEL?'on':''}" onclick="SEL='${k}';localStorage.mp=SEL;render()"><i>${MAPS[k].em}</i><b>${MAPS[k].n}</b></button>`).join('');
-  const mine=MINE.filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{ const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;
-    return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'läuft ▶'}</span></button>`; }).join('');
+  const cloudMine=MINE.filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{ const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;
+    return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'läuft ▶'}</span></button>`; });
+  const localMine=localGames().filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'lokal ▶'}</span></button>`;});
+  const seen=new Set(MINE.map(g=>g.code)); const mine=[...cloudMine,...localMine.filter(x=>{const m=x.match(/enter\('([A-Z0-9]+)'\)/);return !m||!seen.has(m[1]);})].join('');
   return `${hdr()}<div class="hero"><div><h1>Spital-Opoly</h1><p>${m.em} ${m.ds}</p></div><div class="start">
   <div class="acc"><span>${SESS?'👤 '+esc(SESS.name||SESS.email):'👤 Gast · Fortschritt nur hier'}</span>${SESS?'<button class="sec ib" onclick="logout()">Abmelden</button>':'<button class="sec ib" onclick="W=\'login\';render()">Anmelden</button>'}</div>
   ${mine?`<label>Meine Spiele (gespeichert)</label><div class="mine">${mine}</div>`:''}
@@ -695,6 +739,8 @@ function menuHtml(){ const m=MAPS[SEL];
   <div class="or">Du hast einen Code bekommen?</div>
   <div class="row"><input id="cd" placeholder="ABCD" maxlength="4" aria-label="Spielcode"><button class="sec" onclick="enter($('cd').value)">Beitreten</button></div>
   <div class="row"><button class="sec" onclick="ui('help')">📖 Anleitung</button><button class="sec" onclick="ui('set')">⚙️ Einstellungen</button></div></div></div>${modal()}`; }
+addEventListener('pagehide',()=>{ if(S&&code) saveLocal(); });
+addEventListener('online',()=>{ if(S&&code) save().catch(()=>{}); });
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S){ try{ navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){} } });
 addEventListener('orientationchange',()=>setTimeout(render,250));
 
