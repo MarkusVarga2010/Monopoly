@@ -12,7 +12,7 @@ grant select, insert, update on public.games to anon, authenticated;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1e4a3c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Spital-Opoly"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>Spital-Opoly</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
@@ -108,6 +108,53 @@ input{font:inherit;padding:.6em .8em;border-radius:10px;border:1.5px solid var(-
  .peaks{display:none}.hero h1{font-size:2.6rem}
  .md{max-height:96vh}
 }
+@supports(height:100dvh){/* Handy im Querformat: Brett links (an Höhe angepasst), Infos rechts */
+@media(orientation:landscape) and (max-height:700px){
+ body{padding-bottom:4px}
+ .top{padding:3px 6px}.logo{font-size:1.1rem}.logo small{display:none}
+ .wrap{flex-wrap:nowrap;justify-content:center;gap:8px}
+ .board{width:min(calc(100dvh - 46px),58vw)}
+ .c{font-size:calc(clamp(4.5px,1.45dvh,9.5px)*var(--z))}
+ .c.b .bar,.c.t .bar{height:clamp(4px,1.1dvh,9px)}.c.l .bar,.c.r .bar{width:clamp(4px,1.1dvh,9px)}
+ .tk i{font-size:clamp(7px,1.9dvh,13px)}
+ .panel{font-size:clamp(9px,2.5dvh,14px);gap:3px}
+ .dice{font-size:clamp(1.6rem,8dvh,3rem)}
+ .side{width:min(40vw,340px);max-height:calc(100dvh - 46px);overflow:auto;align-content:start;padding-right:2px}
+ .hero{max-width:900px;grid-template-columns:1fr 1fr;align-items:center;text-align:left;gap:20px}
+ .peaks{display:none}.hero h1{font-size:2.6rem}
+ .md{max-height:96dvh}
+}
+}
+
+html{-webkit-text-size-adjust:100%}
+body{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none;padding-top:env(safe-area-inset-top)}
+input{-webkit-user-select:text;user-select:text;font-size:16px}
+.wel{min-height:100vh;min-height:100dvh;display:grid;place-items:center;position:relative;overflow:hidden;text-align:center;padding:20px 8px;margin:0 -8px}
+.sky{position:absolute;inset:0;background:linear-gradient(var(--r1),var(--bg) 70%)}
+.hill{position:absolute;left:0;right:0;bottom:0;width:100%;height:40%}
+.cl{position:absolute;left:0;font-size:3rem;opacity:.85;animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(-20vw)}to{transform:translateX(110vw)}}
+.fd{display:inline-block;animation:flt 3s ease-in-out infinite}
+@keyframes flt{50%{transform:translateY(-8px) rotate(8deg)}}
+.wel .box{position:relative;z-index:2;display:grid;gap:14px;max-width:420px;width:100%}
+.wel h1{font-family:var(--h);font-size:clamp(2.6rem,11vw,4.4rem);margin:4px 0;color:var(--sp);line-height:.95;text-shadow:0 3px 0 #fff6}
+.wel .tag{margin:0;font-weight:600}
+.cta{display:grid;gap:10px;padding:16px;background:var(--card);border-radius:18px;box-shadow:var(--sh);text-align:left}
+.cta button{font-size:1.05rem;padding:.8em 1em}
+.maps{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.mp{flex:none;scroll-snap-align:start;width:108px;padding:10px 6px;background:var(--bg);color:var(--tx);box-shadow:inset 0 0 0 1.5px var(--line);font-size:.82rem}
+.mp.on{background:var(--card);box-shadow:inset 0 0 0 3px var(--gold)}
+.mp i{display:block;font-style:normal;font-size:1.9rem}
+.acc{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.85rem;color:var(--mut)}
+.mine{display:grid;gap:6px}.mine button{display:flex;justify-content:space-between;gap:8px;text-align:left}
+.rotov{display:none;position:fixed;inset:0;z-index:20;background:#000d;color:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px}
+.rotov .ph{font-size:4rem;animation:rt 2.4s ease-in-out infinite}
+@keyframes rt{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
+@media(orientation:portrait) and (max-width:640px){.rotov.show{display:flex}}
+@media(orientation:landscape) and (max-height:700px){
+ .wel{padding:6px 8px}.wel .box{max-width:780px;grid-template-columns:1fr 1fr;align-items:center;text-align:left}.wel h1{font-size:2.8rem}.cta{padding:12px;gap:8px}.cta button{padding:.6em 1em}
+ .side{padding-bottom:env(safe-area-inset-bottom)}.maps .mp{width:92px;padding:6px 4px}.mp i{font-size:1.4rem}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -121,7 +168,7 @@ const SB_KEY = 'sb_publishable_zszkFIEoiTxVTpVPkQ6pWg_AviLcr4H';
 const READY = SB_URL.startsWith('http') && SB_KEY.length > 20;
 const COL = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00'];
 const G = {b:'#8d5a3b',l:'#81d4fa',p:'#f06292',o:'#ff9800',r:'#e53935',y:'#fdd835',g:'#2e7d32',d:'#1a237e'};
-const F = [
+const F0 = [
 ['Start','go'],['Marktplatz Windischgarsten','prop',60,4,'b'],['Ereignis','ch'],['Hauptplatz Kirchdorf','prop',60,8,'b'],['Gemeindesteuer','tax',200],
 ['Bahnhof Spital','rail',200],['Maultrommel Molln','prop',100,12,'l'],['Ereignis','ch'],['Sensenmuseum Micheldorf','prop',100,12,'l'],['Klauser Stausee','prop',120,16,'l'],
 ['Stau am Pass','jail'],['Schiederweiher','prop',140,20,'p'],['Wurzeralm-Bahn','util',150],['Vogelgesang-Klamm','prop',140,20,'p'],['Gleinkersee','prop',160,24,'p'],
@@ -130,7 +177,7 @@ const F = [
 ['Bahnhof Klaus','rail',200],['Hutterer Höss','prop',260,44,'y'],['Haller Mauern','prop',260,44,'y'],['Hössbahn','util',150],['Weltcup-Piste Höss','prop',280,48,'y'],
 ['Ab in den Stau!','goj'],['Wurzeralm','prop',300,52,'g'],['Nationalpark Kalkalpen','prop',300,52,'g'],['Ereignis','ch'],['Warscheneck','prop',320,56,'g'],
 ['Bahnhof Kirchdorf','rail',200],['Ereignis','ch'],['Stodertal','prop',350,70,'d'],['Luxussteuer','tax',100],['Großer Priel','prop',400,100,'d']];
-const DESC = {
+const DESC0 = {
 'Marktplatz Windischgarsten':'Das Zentrum von Windischgarsten im Becken zwischen Pyhrnpass und Hengstpass.',
 'Hauptplatz Kirchdorf':'Das Zentrum von Kirchdorf an der Krems, Hauptort des Bezirks.',
 'Maultrommel Molln':'Molln ist bekannt für seine Maultrommeln, ein traditionelles Handwerk.',
@@ -154,9 +201,25 @@ const DESC = {
 'Stodertal':'Das Tal von Vorder- und Hinterstoder mit Blick auf den Großen Priel.',
 'Großer Priel':'Höchster Gipfel des Toten Gebirges (2515 m).',
 'Wurzeralm-Bahn':'Die Bahn auf die Wurzeralm.','Hössbahn':'Die Bahn auf die Höss in Hinterstoder.'};
+const T=['go','prop','ch','prop','tax','rail','prop','ch','prop','prop','jail','prop','util','prop','prop','rail','prop','ch','prop','prop','free','prop','ch','prop','prop','rail','prop','prop','util','prop','goj','prop','prop','ch','prop','rail','ch','prop','tax','prop'];
+const PR={1:[60,4,'b'],3:[60,8,'b'],6:[100,12,'l'],8:[100,12,'l'],9:[120,16,'l'],11:[140,20,'p'],13:[140,20,'p'],14:[160,24,'p'],16:[180,28,'o'],18:[180,28,'o'],19:[200,32,'o'],21:[220,36,'r'],23:[220,36,'r'],24:[240,40,'r'],26:[260,44,'y'],27:[260,44,'y'],29:[280,48,'y'],31:[300,52,'g'],32:[300,52,'g'],34:[320,56,'g'],37:[350,70,'d'],39:[400,100,'d']};
+const mkF=n=>n.map((x,i)=>{const k=T[i];return k==='prop'?[x,k,...PR[i]]:k==='rail'?[x,k,200]:k==='util'?[x,k,150]:k==='tax'?[x,k,i===4?200:100]:[x,k]});
+const E='Ereignis';
+const MAPS={
+pyhrn:{n:'Pyhrn-Priel',em:'🏔️',ds:'Vom Stodertal über den Pyhrnpass bis zum Großen Priel.',f:F0,d:DESC0,tr:[['Fahre zur Wurzeralm',31],['Fahre zum Pyhrnpass',24]],rd:'Station an der Pyhrnbahn.',ic:{}},
+stmk:{n:'Steiermark',em:'🌲',ds:'Von Graz über die Murinsel bis zum Dachstein.',tr:[['Fahre nach Mariazell',31],['Fahre zum Red Bull Ring',24]],rd:'Bahnhof an einer steirischen Bahnstrecke.',ic:{go:'🌲',free:'☕',util:'🚡'},
+ f:mkF(['Start','Lendplatz',E,'Griesplatz','Landessteuer','Hauptbahnhof Graz','Annenstraße',E,'Kaiser-Josef-Markt','Stadtpark','Stau auf der A9','Sporgasse','Schöckl-Seilbahn','Murinsel','Kunsthaus','Bahnhof Leoben','Herrengasse',E,'Landeszeughaus','Uhrturm','Raststation','Schloss Eggenberg',E,'Riegersburg','Red Bull Ring','Bahnhof Bruck','Erzberg','Stift Admont','Planai-Bahn','Schladming','Ab in den Stau!','Mariazell','Grundlsee',E,'Altaussee','Bahnhof Selzthal',E,'Dachstein','Luxussteuer','Grazer Schlossberg']),
+ d:{'Murinsel':'Die künstliche Insel in der Mur entstand für Graz als Kulturhauptstadt 2003.','Kunsthaus':'Das „Friendly Alien“ am Murufer, ebenfalls aus dem Jahr 2003.','Uhrturm':'Wahrzeichen von Graz auf dem Schlossberg.','Landeszeughaus':'Berühmte historische Waffenkammer in der Grazer Altstadt.','Schloss Eggenberg':'Barockschloss und UNESCO-Weltkulturerbe in Graz.','Riegersburg':'Burg auf einem Felsen im steirischen Vulkanland.','Red Bull Ring':'Rennstrecke in Spielberg.','Stift Admont':'Benediktinerstift mit einer berühmten Klosterbibliothek.','Mariazell':'Bekannter Wallfahrtsort in der Obersteiermark.','Grundlsee':'Der größte See der Steiermark im Ausseerland.','Dachstein':'Gebirgsmassiv mit Gletscher, höchster Gipfel der Steiermark.','Erzberg':'Der Erzberg bei Eisenerz, Eisenerz-Abbau im Tagbau.','Grazer Schlossberg':'Der Hausberg mitten in der Stadt Graz.'}},
+space:{n:'Weltraum',em:'🚀',ds:'Von der Mondbasis bis Alpha Centauri.',tr:[['Fliege zum Mars',11],['Fliege zum Saturn',26]],rd:'Startrampe für Raumschiffe.',ic:{go:'🌍',jail:'🕳️',free:'🛰️',goj:'👽',ch:'☄️',tax:'💸',rail:'🚀',util:'⚡'},d:{'Mondbasis':'Die erste Siedlung außerhalb der Erde.','Jupiter':'Der größte Planet im Sonnensystem.','Saturn':'Berühmt für seine Ringe.','Alpha Centauri':'Das nächste Sternsystem zur Sonne.'},
+ f:mkF(['Start','Mondbasis',E,'Krater Tycho','Landegebühr','Raumhafen Nord','Merkur',E,'Venus-Wolken','Erdorbit','Hyperraum-Stau','Mars-Kolonie','Sonnenkollektor','Olympus Mons','Phobos','Raumhafen Ost','Asteroidengürtel',E,'Ceres','Jupiter','Tankstation','Europa',E,'Io','Ganymed','Raumhafen Süd','Saturn','Saturnringe','Fusionsreaktor','Titan','Ab in den Stau!','Uranus','Neptun',E,'Pluto','Raumhafen West',E,'Kuipergürtel','Luxussteuer','Alpha Centauri'])},
+world:{n:'Weltreise',em:'🌍',ds:'Rund um den Globus – von Lissabon bis Hawaii.',tr:[['Reise nach Tokio',29],['Reise nach Paris',16]],rd:'Flughafen mit internationalen Verbindungen.',ic:{go:'🌍',jail:'🛃',free:'🛍️',rail:'✈️',util:'🚢'},d:{},
+ f:mkF(['Start','Lissabon',E,'Athen','Reisesteuer','Flughafen Nord','Prag',E,'Budapest','Wien','Stau am Flughafen','Rom','Kreuzfahrtschiff','Madrid','Berlin','Flughafen Ost','Paris',E,'London','Amsterdam','Duty-Free','Istanbul',E,'Dubai','Mumbai','Flughafen Süd','Bangkok','Singapur','Fähre','Tokio','Ab in den Stau!','Sydney','Rio',E,'New York','Flughafen West',E,'Venedig','Luxussteuer','Hawaii'])}};
+let F=F0,DESC=DESC0,SEL=MAPS[localStorage.mp]?localStorage.mp:'pyhrn';
+const MP=()=>MAPS[S?(S.map||'pyhrn'):SEL]||MAPS.pyhrn;
+const syncMap=()=>{const m=MAPS[(S&&S.map)||'pyhrn']||MAPS.pyhrn;F=m.f;DESC=m.d};
 const TK=['🚜','🚂','⛷️','🐄','🍺','🔔'];
 const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],
-['Rücke vor zum Start (+200 €)','t',0],['Fahre zur Wurzeralm','t',31],['Fahre zum Pyhrnpass','t',24],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],
+['Rücke vor zum Start (+200 €)','t',0],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],
 ['Du kommst aus dem Stau frei (Karte behalten)','f'],['Geburtstag: jeder Mitspieler schenkt dir 30 €','e',30],['Vereinsausflug: zahle jedem Mitspieler 25 €','e',-25],['Hausreparatur: 25 € pro Haus, 100 € pro Hotel','r',[25,100]]];
 
 // ===== Einstellungen (nur auf diesem Gerät) =====
@@ -178,13 +241,15 @@ function fx(t){ if(!ST.snd||!t) return;
   }catch(e){} }
 const vib=p=>{ if(ST.vib&&navigator.vibrate) navigator.vibrate(p); };
 function fsc(){ const d=document,e=d.documentElement;
-  if(d.fullscreenElement) d.exitFullscreen(); else if(e.requestFullscreen) e.requestFullscreen(); else if(e.webkitRequestFullscreen) e.webkitRequestFullscreen(); else alert('Vollbild wird hier nicht unterstützt. Tipp (iPhone): Seite „Zum Home-Bildschirm“ hinzufügen.'); }
+  if(d.fullscreenElement) d.exitFullscreen(); else if(e.requestFullscreen) e.requestFullscreen().then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(x){}}).catch(()=>{}); else if(e.webkitRequestFullscreen) e.webkitRequestFullscreen(); else alert('Vollbild wird hier nicht unterstützt. Tipp (iPhone): Seite „Zum Home-Bildschirm“ hinzufügen.'); }
 function share(){ const u=location.origin+location.pathname+'?c='+code;
   if(navigator.share) navigator.share({title:'Spital-Opoly',text:'Komm ins Spiel! Code '+code,url:u}).catch(()=>{});
   else if(navigator.clipboard){ navigator.clipboard.writeText(u); alert('Einladungslink kopiert:\n'+u); } else prompt('Einladungslink:',u); }
 
 let code, S, wm=false;
-const me = localStorage.pid || (localStorage.pid = Math.random().toString(36).slice(2));
+let SESS=null;try{SESS=JSON.parse(localStorage.sess||'null')}catch(e){}
+const gid=localStorage.pid||(localStorage.pid=Math.random().toString(36).slice(2));
+let me=SESS?SESS.uid:gid;
 const $ = id => document.getElementById(id);
 const cur = () => S.players[S.turn];
 const log = t => { S.log.unshift(t); S.log = S.log.slice(0, 30); fx(t); };
@@ -212,17 +277,17 @@ async function poll(){
   if(!code||saving) return;
   try{
     const d=await api('GET','?code=eq.'+code+'&select=state');
-    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ const o=S&&S.log[0]; last=j; S=d[0].state; if(S.log[0]!==o) fx(S.log[0]); if(!S.players.find(x=>x.id===me)){ alert('Du bist nicht mehr in diesem Spiel.'); return leave(); } render(); } }
+    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ const o=S&&S.log[0]; last=j; S=d[0].state;syncMap(); if(S.log[0]!==o) fx(S.log[0]); if(!S.players.find(x=>x.id===me)){ alert('Du bist nicht mehr in diesem Spiel.'); return leave(); } render(); } }
   }catch(e){}
 }
 setInterval(poll,1500);
 
 async function enter(c){
-  let name=($('nm')&&$('nm').value)||localStorage.nm||'';
+  let name=(($('nm')&&$('nm').value)||(SESS&&SESS.name)||localStorage.nm||'').replace(/[<>&"'`]/g,'').slice(0,14);
   c=(c||'').trim().toUpperCase(); if(!c) return alert('Bitte Spielcode eingeben');
   let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ return alert('Fehler: '+e.message); }
   if(!d||!d[0]){ localStorage.removeItem('gcode'); return alert('Spiel nicht gefunden'); }
-  code=c; localStorage.gcode=c; S=d[0].state; last=JSON.stringify(S);
+  code=c; localStorage.gcode=c; S=d[0].state;syncMap(); last=JSON.stringify(S);
   if(!S.players.find(p=>p.id===me)){
     if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; S=null; localStorage.removeItem('gcode'); return render(); }
     if(!name) name=(prompt('Dein Name?','')||'Spieler').slice(0,14);
@@ -236,9 +301,9 @@ async function enter(c){
 }
 
 async function create(bots){
-  const nm0=($('nm').value||localStorage.nm||'Spieler').slice(0,14); localStorage.nm=nm0;
+  const nm0=($('nm').value||localStorage.nm||'Spieler').replace(/[<>&"'`]/g,'').slice(0,14)||'Spieler'; localStorage.nm=nm0;
   const c=Math.random().toString(36).slice(2,6).toUpperCase();
-  const st={players:[{id:me,name:nm0,color:COL[0],tk:TK[0],pos:0,money:1500,jail:0,out:false}],
+  const st={map:SEL,players:[{id:me,name:nm0,color:COL[0],tk:TK[0],pos:0,money:1500,jail:0,out:false}],
     opt:{money:1500,pot:1},turn:0,owners:{},bh:32,bt:12,pot:0,trade:null,houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
   for(let k=0;k<(bots|0);k++) st.players.push(mkBot(st.players));
   try{ await api('POST','',{code:c,state:st},'return=minimal'); }
@@ -284,7 +349,7 @@ function land(p,s,nc){
   else if(f[1]==='goj') toJail(p);
 }
 function card(p){
-  const c=CARDS[Math.floor(Math.random()*CARDS.length)], t=c[1], v=c[2];
+  const CL=CARDS.concat(MP().tr.map(x=>[x[0],'t',x[1]])), c=CL[Math.floor(Math.random()*CL.length)], t=c[1], v=c[2];
   log('🃏 '+c[0]);
   if(t==='m'){ p.money+=v; if(v<0) addPot(-v); }
   else if(t==='t'){ if(v<p.pos||v===0){ p.money+=200; log('+200 € Start'); } p.pos=v; land(p,7,true); }
@@ -401,7 +466,7 @@ async function botTick(){
   busy=true;
   try{
     const d=await api('GET','?code=eq.'+code+'&select=state');
-    if(d&&d[0]){ S=d[0].state; last=JSON.stringify(S); }
+    if(d&&d[0]){ S=d[0].state;syncMap(); last=JSON.stringify(S); }
     if(!saving) botStep();
   }catch(e){}
   busy=false;
@@ -454,11 +519,11 @@ function acceptTrade(){
   a.money+=t.mt-t.mf; b.money+=t.mf-t.mt; t.gf.forEach(i=>S.owners[i]=b.id); t.gt.forEach(i=>S.owners[i]=a.id);
   log('🤝 Handel: '+a.name+' ⇄ '+b.name); S.trade=null; save();
 }
-function leave(){ localStorage.removeItem('gcode'); code=null; S=null; wm=false; render(); }
+function leave(){ localStorage.removeItem('gcode'); code=null; S=null; wm=false; loadMine(); render(); }
 
 function cardHtml(i){
   const f=F[i], o=S.owners[i], col=f[4]?G[f[4]]:'var(--sp)';
-  const ds=DESC[f[0]]||(f[1]==='rail'?'Station an der Pyhrnbahn.':'');
+  const ds=DESC[f[0]]||(f[1]==='rail'?MP().rd:'');
   const row=(a,b)=>`<div class="rr"><span>${a}</span><b>${b}</b></div>`;
   let r='';
   if(f[4]){ const m=f[3]; r=row('Miete',m+' €')+row('Ganze Farbgruppe',m*2+' €')+row('Mit 1 Haus',m*5+' €')+row('Mit 2 Häusern',m*15+' €')+row('Mit 3 Häusern',m*30+' €')+row('Mit 4 Häusern',m*45+' €')+row('Mit Hotel',m*60+' €')+row('Haus oder Hotel kostet',HC[f[4]]+' €'); }
@@ -469,7 +534,7 @@ function cardHtml(i){
   const meta=f[2]&&f[1]!=='tax'?row('Preis',f[2]+' €')+row('Hypothek',f[2]/2+' €')+row('Besitzer',(o?nm(o):'Bank')+(S.mort[i]?' (Hypothek)':'')):'';
   return `<div class="deed"><div class="dh" style="background:${col}"><h3>${f[0]}</h3></div><div class="db">${ds?`<p>${ds}</p>`:''}${r}${meta}<button class="sec" onclick="V=null;render()">Schließen</button></div></div>`;
 }
-const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-Opoly</b><small>Pyhrn-Priel Edition</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
+const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-Opoly</b><small>${S?MP().n+' Edition':'Würfeln · Kaufen · Verhandeln'}</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
 
 function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Ziel:</b> Kaufe Grundstücke der Region, kassiere Miete und lass alle anderen pleitegehen. Wer zuletzt übrig bleibt, gewinnt.</li>
@@ -488,7 +553,7 @@ function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Mehrspieler:</b> „Mit Freunden spielen“, Code oder Link teilen, in der Lobby Startgeld wählen und starten. Bis zu 6 Spieler, auch gemischt mit Computergegnern.</li></ul>`; }
 function setHtml(){
   const seg=(k,o)=>o.map(([v,l])=>`<button class="${ST[k]===v?'':'sec'}" onclick="setSt('${k}',${typeof v==='string'?"'"+v+"'":v})">${l}</button>`).join(' ');
-  return `<h3>⚙️ Einstellungen</h3>
+  return `<h3>⚙️ Einstellungen</h3>${acctRow()}
 <div class="set"><span>🔊 Ton</span><span>${seg('snd',[[1,'An'],[0,'Aus']])}</span></div>
 <div class="set"><span>📳 Vibration</span><span>${seg('vib',[[1,'An'],[0,'Aus']])}</span></div>
 <div class="set"><span>🎨 Design</span><span>${seg('theme',[['auto','Auto'],['light','Hell'],['dark','Dunkel']])}</span></div>
@@ -520,22 +585,11 @@ function modal(){
 }
 
 function render(){
-  const app=$('app');
+  const app=$('app'); syncMap();
   if(!READY){ app.innerHTML='<div class="lobby"><b>Einrichtung fehlt</b><div>Trage oben SB_URL und SB_KEY ein.</div></div>'; return; }
-  if(!S){
-    app.innerHTML=`${hdr()}<div class="hero"><div><svg class="peaks" viewBox="0 0 800 220" aria-hidden="true"><polygon fill="var(--r1)" points="0,220 0,120 90,70 150,100 260,20 330,90 420,50 520,110 610,40 720,100 800,70 800,220"/><polygon fill="var(--r2)" points="0,220 0,160 120,110 200,150 320,80 430,150 540,100 660,150 760,120 800,140 800,220"/><polygon fill="var(--r3)" points="0,220 0,190 140,150 260,185 400,140 520,185 680,150 800,180 800,220"/><polygon fill="#fff" points="260,20 238,52 254,46 262,58 276,44 292,54"/><polygon fill="#fff" points="610,40 588,72 604,66 614,78 628,64 642,70"/></svg>
-      <h1>Spital-Opoly</h1><p>Willkommen! Würfle dich durch das Stodertal, über den Pyhrnpass bis zum Großen Priel.</p></div>
-      <div class="start"><label for="nm">Dein Name</label><input id="nm" placeholder="z. B. Sepp" maxlength="14" value="${(localStorage.nm||'').replace(/"/g,'')}" oninput="localStorage.nm=this.value">
-      <div class="or">🤖 Gegen Computer spielen</div>
-      <div class="row"><button class="go" onclick="create(1)">1 Gegner</button><button class="go" onclick="create(2)">2 Gegner</button><button class="go" onclick="create(3)">3 Gegner</button></div>
-      <button onclick="create(0)">👥 Mit Freunden spielen</button>
-      <div class="or">Du hast einen Code bekommen?</div>
-      <div class="row"><input id="cd" placeholder="ABCD" maxlength="4" aria-label="Spielcode"><button class="sec" onclick="enter($('cd').value)">Beitreten</button></div>
-      <div class="row"><button class="sec" onclick="ui('help')">📖 Anleitung</button><button class="sec" onclick="ui('set')">⚙️ Einstellungen</button></div></div></div>${modal()}`;
-    return;
-  }
+  if(!S){ app.innerHTML=W==='welcome'?welcomeHtml():W==='login'?loginHtml():menuHtml(); return; }
   let cells='';
-  const ICON={go:'🏔️',jail:'🚧',free:'🅿️',goj:'🚔',ch:'🎴',tax:'💶',rail:'🚂',util:'🚡'};
+  const ICON=Object.assign({go:'🏔️',jail:'🚧',free:'🅿️',goj:'🚔',ch:'🎴',tax:'💶',rail:'🚂',util:'🚡'},MP().ic);
   F.forEach((f,i)=>{
     const [r,c]=pos(i), o=S.owners[i], op=o&&S.players.find(p=>p.id===o);
     const side=i%10===0?'k':i<10?'b':i<20?'l':i<30?'t':'r';
@@ -552,8 +606,8 @@ function render(){
   let mid='';
   if(lobby){ const nb=S.players.filter(x=>x.bot).length;
     mid+=`<div>${S.players.map(x=>(x.tk||'')+(x.bot?'🤖':'')+x.name).join(', ')}</div><div>${S.players.length}/6 Spieler · mindestens 2 (Computer zählen mit)</div>`;
-    if(host) mid+=`<div><button class="sec" onclick="opt('money')">💶 Startgeld ${O.money} €</button> <button class="sec" onclick="opt('pot')">🅿️ Topf ${O.pot===0?'aus':'an'}</button></div><div><button class="sec" onclick="addBot()" ${S.players.length>=6?'disabled':''}>🤖 Computer +</button> `+(nb?'<button class="sec" onclick="delBot()">Computer −</button> ':'')+`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button></div>`;
-    else mid+=`<div>Startgeld ${O.money} € · Topf ${O.pot===0?'aus':'an'}</div><div>Der Ersteller startet das Spiel.</div>`; }
+    if(host) mid+=`<div><button class="sec" onclick="opt('money')">💶 Startgeld ${O.money} €</button> <button class="sec" onclick="opt('pot')">🅿️ Topf ${O.pot===0?'aus':'an'}</button> <button class="sec" onclick="nextMap()">🗺️ ${MP().n}</button></div><div><button class="sec" onclick="addBot()" ${S.players.length>=6?'disabled':''}>🤖 Computer +</button> `+(nb?'<button class="sec" onclick="delBot()">Computer −</button> ':'')+`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button></div>`;
+    else mid+=`<div>${MP().em} ${MP().n} · Startgeld ${O.money} € · Topf ${O.pot===0?'aus':'an'}</div><div>Der Ersteller startet das Spiel.</div>`; }
   else if(S.phase==='over'){
     const rk=[...S.players].sort((a,b)=>(a.out-b.out)||nw(b)-nw(a));
     mid+='<div class="turn">'+S.log[0]+'</div>'+rk.map((q,i)=>`<div>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${q.name} · ${q.out?'pleite':nw(q)+' € Vermögen'}</div>`).join('');
@@ -589,8 +643,60 @@ function render(){
     ${!S.mort[i]&&!grp(i).some(k=>H(k))?`<button class="sec" onclick="mortgage(${i})" title="Hypothek">Hyp.</button>`:''}
     ${S.mort[i]?`<button onclick="unmortgage(${i})" ${p.money<Math.ceil(F[i][2]*.55)?'disabled':''}>Lösen</button>`:''}</span>`:''}</div>`).join('');
   app.innerHTML=`${hdr()}<div class="wrap"><div class="rot">📱 Tipp: Handy quer halten für das beste Spielbrett</div><div class="board">${cells}<div class="mid"><div class="panel">${mid}</div></div></div>
-    <div class="side">${pls}${bank}<h3 style="font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}`;
+    <div class="side">${pls}${bank}<h3 style="font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
 }
+
+
+// ===== Konto, Willkommensscreen, Menü =====
+let W=(SESS||localStorage.guest||new URLSearchParams(location.search).get('c')||localStorage.gcode)?'menu':'welcome',AM='',AF={e:'',n:''},REG=0,MINE=[],RO=0;
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function auth(path,body){
+  const r=await fetch(new URL(SB_URL).origin+'/auth/v1/'+path,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({})); if(!r.ok) throw new Error(j.msg||j.error_description||j.message||('Fehler '+r.status)); return j; }
+function setSess(j){ SESS={at:j.access_token,rt:j.refresh_token,uid:j.user.id,email:j.user.email,name:(j.user.user_metadata||{}).name||'',exp:Date.now()+(j.expires_in||3600)*1000};
+  localStorage.sess=JSON.stringify(SESS); me=SESS.uid; localStorage.removeItem('gcode'); if(SESS.name) localStorage.nm=SESS.name; W='menu'; AM=''; loadMine(); render(); }
+async function doAuth(){
+  const e=$('ae').value.trim(),p=$('ap').value,n=$('an')?$('an').value.trim().replace(/[<>&"'`]/g,'').slice(0,14):''; AF={e,n}; AM='';
+  if(!e||p.length<6){ AM='Bitte E-Mail und Passwort (mind. 6 Zeichen) eingeben.'; return render(); }
+  try{ let j;
+    if(REG){ j=await auth('signup',{email:e,password:p,data:{name:n||e.split('@')[0]}});
+      if(!j.access_token){ REG=0; AM='✉️ Bestätigungs-Mail gesendet – bitte E-Mail bestätigen und dann anmelden.'; return render(); } }
+    else j=await auth('token?grant_type=password',{email:e,password:p});
+    setSess(j);
+  }catch(x){ AM=/invalid login/i.test(x.message)?'E-Mail oder Passwort falsch.':x.message; render(); } }
+function guest(){ localStorage.guest=1; W='menu'; render(); }
+function logout(){ SESS=null; localStorage.removeItem('sess'); localStorage.removeItem('guest'); me=gid; MINE=[]; U=null; W='welcome'; render(); }
+async function loadMine(){ if(!SESS||!READY) return;
+  try{ MINE=await api('GET','?select=code,state,updated_at&order=updated_at.desc&limit=8&state=cs.'+encodeURIComponent(JSON.stringify({players:[{id:me}]}))); }catch(e){ MINE=[]; }
+  if(!S) render(); }
+(async()=>{ if(SESS&&SESS.rt&&Date.now()>SESS.exp-60000){ try{ const j=await auth('token?grant_type=refresh_token',{refresh_token:SESS.rt});
+    SESS.at=j.access_token; SESS.rt=j.refresh_token; SESS.exp=Date.now()+(j.expires_in||3600)*1000; localStorage.sess=JSON.stringify(SESS);
+  }catch(e){ if(!S&&/refresh|invalid|not found/i.test(e.message)) logout(); } } loadMine(); })();
+function nextMap(){ const ids=Object.keys(MAPS); S.map=ids[(ids.indexOf(S.map||'pyhrn')+1)%ids.length]; syncMap(); save(); }
+const acctRow=()=>`<div class="set"><span>👤 ${SESS?esc(SESS.name||SESS.email)+' (angemeldet)':'Gast – Fortschritt nur auf diesem Gerät'}</span>${S?'':SESS?'<button class="sec" onclick="logout()">Abmelden</button>':'<button class="sec" onclick="U=null;W=\'login\';render()">Anmelden</button>'}</div>`;
+const rotHtml=()=>`<div class="rotov${RO?'':' show'}"><div class="ph">📱</div><b>Bitte das Handy quer halten</b><div>So passt das Spielbrett am besten auf den Bildschirm.</div><button class="sec" style="color:#fff" onclick="RO=1;render()">Trotzdem hochkant spielen</button></div>`;
+const hills=()=>`<svg class="hill" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><polygon fill="var(--r2)" points="0,220 0,160 120,110 200,150 320,80 430,150 540,100 660,150 760,120 800,140 800,220"/><polygon fill="#fff" points="320,80 298,112 314,106 322,118 336,104 352,114"/><polygon fill="var(--r3)" points="0,220 0,190 140,150 260,185 400,140 520,185 680,150 800,180 800,220"/></svg>`;
+const welcomeHtml=()=>`<div class="wel"><div class="sky"></div><span class="cl" style="top:7%;animation-delay:-8s">☁️</span><span class="cl" style="top:20%;font-size:2rem;animation-duration:60s;animation-delay:-35s">☁️</span>${hills()}
+<div class="box"><div><div style="font-size:2.4rem"><span class="fd">🎲</span> <span class="fd" style="animation-delay:-1s">🏔️</span> <span class="fd" style="animation-delay:-2s">🚂</span></div><h1>Spital-Opoly</h1><p class="tag">Würfeln · Kaufen · Verhandeln<br>${Object.keys(MAPS).length} Karten · bis zu 6 Spieler · Computergegner</p></div>
+<div class="cta"><button class="go" onclick="REG=0;W='login';render()">🔐 Anmelden / Registrieren</button><button onclick="guest()">👤 Als Gast fortfahren</button><div class="sub">Mit Konto wird dein Fortschritt gespeichert und ist auf jedem Gerät verfügbar. Als Gast bleibt er nur auf diesem Gerät.</div></div></div></div>`;
+const loginHtml=()=>`<div class="wel"><div class="sky"></div>${hills()}<div class="box" style="max-width:380px;grid-template-columns:1fr;text-align:center"><h1 style="font-size:2.4rem">${REG?'Konto erstellen':'Anmelden'}</h1><div class="cta">${REG?`<input id="an" placeholder="Dein Name" maxlength="14" autocomplete="nickname" value="${esc(AF.n)}">`:''}<input id="ae" type="email" inputmode="email" placeholder="E-Mail" autocomplete="email" value="${esc(AF.e)}"><input id="ap" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="${REG?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')doAuth()"><div class="sub" style="color:${AM[0]==='✉'?'var(--sp)':'var(--red)'}">${esc(AM)}</div><button onclick="doAuth()">${REG?'Registrieren':'Anmelden'}</button><button class="sec" onclick="REG=${REG?0:1};AM='';render()">${REG?'Ich habe schon ein Konto':'Neu hier? Konto erstellen'}</button><button class="sec" onclick="AM='';W='welcome';render()">← Zurück</button></div></div></div>`;
+function menuHtml(){ const m=MAPS[SEL];
+  const mc=Object.keys(MAPS).map(k=>`<button class="mp ${k===SEL?'on':''}" onclick="SEL='${k}';localStorage.mp=SEL;render()"><i>${MAPS[k].em}</i><b>${MAPS[k].n}</b></button>`).join('');
+  const mine=MINE.filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{ const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;
+    return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'läuft ▶'}</span></button>`; }).join('');
+  return `${hdr()}<div class="hero"><div><h1>Spital-Opoly</h1><p>${m.em} ${m.ds}</p></div><div class="start">
+  <div class="acc"><span>${SESS?'👤 '+esc(SESS.name||SESS.email):'👤 Gast · Fortschritt nur hier'}</span>${SESS?'<button class="sec ib" onclick="logout()">Abmelden</button>':'<button class="sec ib" onclick="W=\'login\';render()">Anmelden</button>'}</div>
+  ${mine?`<label>Meine Spiele (gespeichert)</label><div class="mine">${mine}</div>`:''}
+  <label for="nm">Dein Name</label><input id="nm" placeholder="z. B. Sepp" maxlength="14" value="${esc(localStorage.nm||(SESS&&SESS.name)||'')}" oninput="localStorage.nm=this.value">
+  <label>Karte wählen</label><div class="maps">${mc}</div>
+  <div class="or">🤖 Gegen Computer spielen</div>
+  <div class="row"><button class="go" onclick="create(1)">1 Gegner</button><button class="go" onclick="create(2)">2 Gegner</button><button class="go" onclick="create(3)">3 Gegner</button></div>
+  <button onclick="create(0)">👥 Mit Freunden spielen</button>
+  <div class="or">Du hast einen Code bekommen?</div>
+  <div class="row"><input id="cd" placeholder="ABCD" maxlength="4" aria-label="Spielcode"><button class="sec" onclick="enter($('cd').value)">Beitreten</button></div>
+  <div class="row"><button class="sec" onclick="ui('help')">📖 Anleitung</button><button class="sec" onclick="ui('set')">⚙️ Einstellungen</button></div></div></div>${modal()}`; }
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S){ try{ navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){} } });
+addEventListener('orientationchange',()=>setTimeout(render,250));
 
 addEventListener('keydown',e=>{
   if(e.key==='Escape'&&(U||V!==null)){ U=null; V=null; render(); }
