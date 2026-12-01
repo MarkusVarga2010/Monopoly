@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spital-Opoly</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--tx:#222;--line:#999}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1f1e;--card:#2a2d2c;--tx:#eee;--line:#666}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:var(--bg);color:var(--tx);padding:8px}
+h1{font-size:1.2rem;margin:4px 0}
+button,input{font:inherit;padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--tx)}
+button{cursor:pointer;background:#2e7d32;color:#fff;border:0}
+button.sec{background:#607d8b}
+button:disabled{opacity:.4;cursor:default}
+.lobby{max-width:360px;margin:30px auto;display:grid;gap:10px}
+.wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.board{display:grid;grid-template-columns:1.5fr repeat(9,1fr) 1.5fr;grid-template-rows:1.5fr repeat(9,1fr) 1.5fr;width:min(96vw,640px);aspect-ratio:1;border:2px solid var(--line);background:var(--card)}
+.c{border:1px solid var(--line);font-size:clamp(5px,1.4vw,9px);display:flex;flex-direction:column;justify-content:space-between;text-align:center;position:relative;overflow:hidden;line-height:1.1}
+.c .bar{height:6px}.c .n{padding:1px}.c .p{opacity:.7}
+.own{position:absolute;right:1px;top:7px;width:8px;height:8px;border-radius:50%;border:1px solid #000}
+.tk{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;min-height:10px}
+.tk i{width:10px;height:10px;border-radius:50%;border:1px solid #000;display:block}
+.mid{grid-area:2/2/11/11;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center}
+.side{width:min(96vw,300px)}
+.pl{padding:6px 8px;border-radius:6px;margin-bottom:4px;background:var(--card);border-left:8px solid;font-size:.9rem}
+.pl.act{outline:2px solid #2e7d32}.pl.out{opacity:.4;text-decoration:line-through}
+.log{font-size:.8rem;max-height:150px;overflow:auto;background:var(--card);padding:6px;border-radius:6px}
+.dice{font-size:2rem}
+</style>
+</head>
+<body>
+<h1>🏔️ Spital-Opoly</h1>
+<div id="app"></div>
+<script>
+// ====== HIER DEINE SUPABASE-DATEN EINTRAGEN (Project Settings -> API) ======
+const SB_URL = 'DEINE_SUPABASE_URL';
+const SB_KEY = 'DEIN_ANON_PUBLIC_KEY';
+// ============================================================================
+const db = supabase.createClient(SB_URL, SB_KEY);
+const COL = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00'];
+const G = {b:'#8d5a3b',l:'#81d4fa',p:'#f06292',o:'#ff9800',r:'#e53935',y:'#fdd835',g:'#2e7d32',d:'#1a237e'};
+// [Name, Typ, Preis, Miete, Farbe]
+const F = [
+['Start','go'],['Hauptstraße','prop',60,4,'b'],['Ereignis','ch'],['Marktplatz','prop',60,8,'b'],['Gemeindesteuer','tax',200],
+['Bahnhof Spital','rail',200],['Kirchenplatz','prop',100,12,'l'],['Ereignis','ch'],['Schulweg','prop',100,12,'l'],['Bahnhofstraße','prop',120,16,'l'],
+['Stau am Pass','jail'],['Gleinkersee','prop',140,20,'p'],['Lift Wurzeralm','util',150],['Seeweg','prop',140,20,'p'],['Badeplatz','prop',160,24,'p'],
+['Bahnhof Windischgarsten','rail',200],['Frauenberg','prop',180,28,'o'],['Ereignis','ch'],['Stiftskirche','prop',180,28,'o'],['Stiftsplatz','prop',200,32,'o'],
+['Rastplatz','free'],['Bosruck','prop',220,36,'r'],['Ereignis','ch'],['Bosrucktunnel','prop',220,36,'r'],['Pyhrnpass','prop',240,40,'r'],
+['Bahnhof Hinterstoder','rail',200],['Hinterstoder','prop',260,44,'y'],['Vorderstoder','prop',260,44,'y'],['Lift Hinterstoder','util',150],['Hössbauer','prop',280,48,'y'],
+['Ab in den Stau!','goj'],['Wurzeralm','prop',300,52,'g'],['Sengsengebirge','prop',300,52,'g'],['Ereignis','ch'],['Warscheneck','prop',320,56,'g'],
+['Bahnhof Linz','rail',200],['Ereignis','ch'],['Pyhrn-Priel','prop',350,70,'d'],['Luxussteuer','tax',100],['Panoramablick','prop',400,100,'d']];
+const CARDS = [['Gemeindefest: Preisgeld',100],['Strafzettel am Pass',-50],['Holzverkauf',150],['Feuerwehrfest-Spende',-80],['Skisaison-Bonus',200],['Autoreparatur',-100],['Erbtante aus Linz',120],['Lawinenschaden',-150]];
+
+let code, S, ch;
+const me = localStorage.pid || (localStorage.pid = Math.random().toString(36).slice(2));
+const $ = id => document.getElementById(id);
+const cur = () => S.players[S.turn];
+const log = t => { S.log.unshift(t); S.log = S.log.slice(0, 30); };
+
+function pos(i){ if(i<=10) return [11,11-i]; if(i<=19) return [21-i,1]; if(i<=30) return [1,i-19]; return [i-29,11]; }
+
+async function save(){ render(); await db.from('games').update({state:S}).eq('code',code); }
+
+async function enter(c){
+  code = c;
+  const {data,error} = await db.from('games').select('state').eq('code',c).single();
+  if(error||!data){ alert('Spiel nicht gefunden'); code=null; return; }
+  S = data.state;
+  if(!S.players.find(p=>p.id===me)){
+    if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; return; }
+    S.players.push({id:me,name:$('nm').value||'Spieler',color:COL[S.players.length],pos:0,money:1500,jail:0,out:false});
+    await save();
+  }
+  ch = db.channel('g'+c).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'code=eq.'+c},
+    p=>{ S=p.new.state; render(); }).subscribe();
+  render();
+}
+
+async function create(){
+  const c = Math.random().toString(36).slice(2,6).toUpperCase();
+  const st = {players:[{id:me,name:$('nm').value||'Spieler',color:COL[0],pos:0,money:1500,jail:0,out:false}],
+    turn:0,owners:{},phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
+  const {error} = await db.from('games').insert({code:c,state:st});
+  if(error) return alert('Fehler: '+error.message);
+  enter(c);
+}
+
+function start(){ S.phase='roll'; log('Das Spiel beginnt!'); save(); }
+
+function pay(p,toId,amt){
+  p.money-=amt;
+  if(toId) S.players.find(x=>x.id===toId).money+=amt;
+}
+function checkBroke(p){
+  if(p.money<0 && !p.out){
+    p.out=true; log(p.name+' ist pleite!');
+    for(const k in S.owners) if(S.owners[k]===p.id) delete S.owners[k];
+  }
+}
+
+function roll(){
+  const p=cur(), d1=1+Math.floor(Math.random()*6), d2=1+Math.floor(Math.random()*6), s=d1+d2;
+  S.dice=[d1,d2];
+  if(p.jail>0){ p.jail--; log(p.name+' steckt im Stau fest ('+d1+'+'+d2+')'); S.phase='act'; return save(); }
+  let np=p.pos+s;
+  if(np>=40){ p.money+=200; log(p.name+' kommt am Start vorbei: +200 €'); }
+  p.pos=np%40;
+  const f=F[p.pos]; log(p.name+' würfelt '+s+' → '+f[0]);
+  if(['prop','rail','util'].includes(f[1])){
+    const o=S.owners[p.pos];
+    if(!o) S.pending=p.pos;
+    else if(o!==p.id){
+      let rent=f[3];
+      const n=Object.keys(S.owners).filter(k=>S.owners[k]===o&&F[k][1]===f[1]).length;
+      if(f[1]==='rail') rent=25*Math.pow(2,n-1);
+      if(f[1]==='util') rent=(n>1?10:4)*s;
+      pay(p,o,rent); log(p.name+' zahlt '+rent+' € Miete');
+    }
+  } else if(f[1]==='tax'){ pay(p,null,f[2]); log('Steuer: −'+f[2]+' €'); }
+  else if(f[1]==='ch'){ const c=CARDS[Math.floor(Math.random()*CARDS.length)]; p.money+=c[1]; log('Ereignis: '+c[0]+' ('+(c[1]>0?'+':'')+c[1]+' €)'); }
+  else if(f[1]==='goj'){ p.pos=10; p.jail=1; log(p.name+' muss in den Stau (1 Runde aussetzen)'); }
+  checkBroke(p);
+  S.phase='act'; save();
+}
+
+function buy(){
+  const p=cur(), f=F[S.pending];
+  if(p.money<f[2]) return;
+  p.money-=f[2]; S.owners[S.pending]=p.id; log(p.name+' kauft '+f[0]); S.pending=null; save();
+}
+
+function endTurn(){
+  const alive=S.players.filter(p=>!p.out);
+  if(alive.length<2){ S.phase='over'; log('🏆 '+alive[0].name+' gewinnt!'); return save(); }
+  do{ S.turn=(S.turn+1)%S.players.length; }while(S.players[S.turn].out);
+  S.phase='roll'; S.pending=null; save();
+}
+
+function render(){
+  const app=$('app');
+  if(!S){
+    app.innerHTML=`<div class="lobby"><input id="nm" placeholder="Dein Name" maxlength="14">
+      <button onclick="create()">Neues Spiel erstellen</button>
+      <input id="cd" placeholder="Spielcode" maxlength="4" style="text-transform:uppercase">
+      <button class="sec" onclick="enter($('cd').value.toUpperCase())">Spiel beitreten</button></div>`;
+    return;
+  }
+  let cells='';
+  F.forEach((f,i)=>{
+    const [r,c]=pos(i), o=S.owners[i], op=o&&S.players.find(p=>p.id===o);
+    const tk=S.players.filter(p=>p.pos===i&&!p.out).map(p=>`<i style="background:${p.color}"></i>`).join('');
+    cells+=`<div class="c" style="grid-area:${r}/${c}">
+      ${f[4]?`<div class="bar" style="background:${G[f[4]]}"></div>`:'<div class="bar"></div>'}
+      ${op?`<span class="own" style="background:${op.color}"></span>`:''}
+      <div class="n">${f[0]}${f[2]?`<div class="p">${f[2]} €</div>`:''}</div><div class="tk">${tk}</div></div>`;
+  });
+  const p=cur(), mine=p.id===me, lobby=S.phase==='lobby';
+  let mid=`<b>Spielcode: ${code}</b>`;
+  if(lobby) mid+=`<div>Warte auf Spieler (${S.players.length}/6)…</div>`+(S.players[0].id===me?`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button>`:'<div>Der Ersteller startet das Spiel.</div>');
+  else if(S.phase==='over') mid+='<div>'+S.log[0]+'</div>';
+  else {
+    mid+=`<div class="dice">🎲 ${S.dice[0]} ${S.dice[1]}</div><div>${mine?'Du bist dran':p.name+' ist dran'}</div>`;
+    if(mine&&S.phase==='roll') mid+='<button onclick="roll()">Würfeln</button>';
+    if(mine&&S.phase==='act'){
+      if(S.pending!=null) mid+=`<button onclick="buy()" ${p.money<F[S.pending][2]?'disabled':''}>${F[S.pending][0]} kaufen (${F[S.pending][2]} €)</button>`;
+      mid+='<button class="sec" onclick="endTurn()">Zug beenden</button>';
+    }
+  }
+  const pls=S.players.map((q,i)=>`<div class="pl ${i===S.turn&&!lobby?'act':''} ${q.out?'out':''}" style="border-color:${q.color}">${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b></div>`).join('');
+  app.innerHTML=`<div class="wrap"><div class="board">${cells}<div class="mid">${mid}</div></div>
+    <div class="side">${pls}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div></div></div>`;
+}
+render();
+</script>
+</body>
+</html>
