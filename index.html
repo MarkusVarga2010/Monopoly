@@ -21,7 +21,6 @@ alter publication supabase_realtime add table games;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spital-Opoly</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <style>
 :root{--bg:#f4f1ea;--card:#fff;--tx:#222;--line:#999}
 @media(prefers-color-scheme:dark){:root{--bg:#1d1f1e;--card:#2a2d2c;--tx:#eee;--line:#666}}
@@ -58,7 +57,6 @@ const SB_URL = 'https://iyhypdymgbyckbjjcuuw.supabase.co';
 const SB_KEY = 'sb_publishable_zszkFIEoiTxVTpVPkQ6pWg_AviLcr4H';
 // ============================================================================
 const READY = SB_URL.startsWith('http') && SB_KEY.length > 20;
-const db = READY ? supabase.createClient(SB_URL, SB_KEY) : null;
 const COL = ['#e53935','#1e88e5','#43a047','#fdd835','#8e24aa','#fb8c00'];
 const G = {b:'#8d5a3b',l:'#81d4fa',p:'#f06292',o:'#ff9800',r:'#e53935',y:'#fdd835',g:'#2e7d32',d:'#1a237e'};
 // [Name, Typ, Preis, Miete, Farbe]
@@ -81,29 +79,51 @@ const log = t => { S.log.unshift(t); S.log = S.log.slice(0, 30); };
 
 function pos(i){ if(i<=10) return [11,11-i]; if(i<=19) return [21-i,1]; if(i<=30) return [1,i-19]; return [i-29,11]; }
 
-async function save(){ render(); await db.from('games').update({state:S}).eq('code',code); }
+const API = READY ? new URL(SB_URL).origin + '/rest/v1/games' : '';
+const HD = {apikey:SB_KEY,'Content-Type':'application/json'};
+if(SB_KEY.startsWith('eyJ')) HD.Authorization='Bearer '+SB_KEY;
+async function api(method,qs,body,prefer){
+  const r=await fetch(API+qs,{method,headers:prefer?{...HD,Prefer:prefer}:HD,body:body?JSON.stringify(body):undefined});
+  const t=await r.text();
+  if(!r.ok) throw new Error(r.status+': '+t);
+  return t?JSON.parse(t):null;
+}
+let saving=0,last='';
+async function save(){
+  render(); saving++;
+  try{ await api('PATCH','?code=eq.'+code,{state:S}); last=JSON.stringify(S); }
+  catch(e){ alert('Speichern fehlgeschlagen: '+e.message); }
+  saving--;
+}
+async function poll(){
+  if(!code||saving) return;
+  try{
+    const d=await api('GET','?code=eq.'+code+'&select=state');
+    if(d&&d[0]){ const j=JSON.stringify(d[0].state); if(j!==last){ last=j; S=d[0].state; render(); } }
+  }catch(e){}
+}
+setInterval(poll,1500);
 
 async function enter(c){
-  code = c;
-  const {data,error} = await db.from('games').select('state').eq('code',c).single();
-  if(error||!data){ alert('Spiel nicht gefunden'); code=null; return; }
-  S = data.state;
+  const name=($('nm')&&$('nm').value)||'Spieler';
+  c=(c||'').trim().toUpperCase(); if(!c) return alert('Bitte Spielcode eingeben');
+  let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ return alert('Fehler: '+e.message); }
+  if(!d||!d[0]) return alert('Spiel nicht gefunden');
+  code=c; S=d[0].state; last=JSON.stringify(S);
   if(!S.players.find(p=>p.id===me)){
-    if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; return; }
-    S.players.push({id:me,name:$('nm').value||'Spieler',color:COL[S.players.length],pos:0,money:1500,jail:0,out:false});
+    if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; S=null; return render(); }
+    S.players.push({id:me,name,color:COL[S.players.length],pos:0,money:1500,jail:0,out:false});
     await save();
   }
-  ch = db.channel('g'+c).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'code=eq.'+c},
-    p=>{ S=p.new.state; render(); }).subscribe();
   render();
 }
 
 async function create(){
-  const c = Math.random().toString(36).slice(2,6).toUpperCase();
-  const st = {players:[{id:me,name:$('nm').value||'Spieler',color:COL[0],pos:0,money:1500,jail:0,out:false}],
+  const c=Math.random().toString(36).slice(2,6).toUpperCase();
+  const st={players:[{id:me,name:$('nm').value||'Spieler',color:COL[0],pos:0,money:1500,jail:0,out:false}],
     turn:0,owners:{},houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
-  const {error} = await db.from('games').insert({code:c,state:st});
-  if(error) return alert('Fehler: '+error.message);
+  try{ await api('POST','',{code:c,state:st},'return=minimal'); }
+  catch(e){ return alert('Fehler: '+e.message); }
   enter(c);
 }
 
