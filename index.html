@@ -15,6 +15,9 @@ create policy "games_all" on games for all using (true) with check (true);
 
 -- Realtime aktivieren, damit alle Spieler Züge live sehen
 alter publication supabase_realtime add table games;
+
+grant usage on schema public to anon, authenticated;
+grant select, insert, update on public.games to anon, authenticated;
 -->
 <html lang="de">
 <head>
@@ -44,7 +47,10 @@ button:disabled{opacity:.4;cursor:default}
 .pl{padding:6px 8px;border-radius:6px;margin-bottom:4px;background:var(--card);border-left:8px solid;font-size:.9rem}
 .pl.act{outline:2px solid #2e7d32}.pl.out{opacity:.4;text-decoration:line-through}
 .log{font-size:.8rem;max-height:150px;overflow:auto;background:var(--card);padding:6px;border-radius:6px}
-.dice{font-size:2rem}
+.dice{font-size:2.4rem;animation:shk .4s}@keyframes shk{0%{transform:rotate(-25deg) scale(.7)}60%{transform:rotate(15deg)}100%{transform:none}}
+.tk i{width:auto;height:auto;border:0;border-radius:0;background:none!important;font-style:normal;font-size:clamp(8px,2.2vw,14px);line-height:1;filter:drop-shadow(0 0 1px #000)}
+.sub{font-size:.75rem;opacity:.75}
+.ov{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:9}.md{background:var(--card);padding:14px;border-radius:10px;max-width:420px;width:94vw;max-height:90vh;overflow:auto;display:grid;gap:8px}.md button{margin:2px}
 .pr{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:.8rem;padding:3px 6px;margin-bottom:3px;background:var(--card);border-radius:6px}.pr button{padding:2px 6px;font-size:.75rem}
 </style>
 </head>
@@ -69,7 +75,10 @@ const F = [
 ['Bahnhof Hinterstoder','rail',200],['Hinterstoder','prop',260,44,'y'],['Vorderstoder','prop',260,44,'y'],['Lift Hinterstoder','util',150],['Hössbauer','prop',280,48,'y'],
 ['Ab in den Stau!','goj'],['Wurzeralm','prop',300,52,'g'],['Sengsengebirge','prop',300,52,'g'],['Ereignis','ch'],['Warscheneck','prop',320,56,'g'],
 ['Bahnhof Linz','rail',200],['Ereignis','ch'],['Pyhrn-Priel','prop',350,70,'d'],['Luxussteuer','tax',100],['Panoramablick','prop',400,100,'d']];
-const CARDS = [['Gemeindefest: Preisgeld',100],['Strafzettel am Pass',-50],['Holzverkauf',150],['Feuerwehrfest-Spende',-80],['Skisaison-Bonus',200],['Autoreparatur',-100],['Erbtante aus Linz',120],['Lawinenschaden',-150]];
+const TK=['🚜','🚂','⛷️','🐄','🍺','🔔'];
+const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],
+['Rücke vor zum Start (+200 €)','t',0],['Fahre zur Wurzeralm','t',31],['Fahre zum Pyhrnpass','t',24],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],
+['Du kommst aus dem Stau frei (Karte behalten)','f'],['Geburtstag: jeder Mitspieler schenkt dir 30 €','e',30],['Vereinsausflug: zahle jedem Mitspieler 25 €','e',-25],['Hausreparatur: 25 € pro Haus, 100 € pro Hotel','r',[25,100]]];
 
 let code, S, ch;
 const me = localStorage.pid || (localStorage.pid = Math.random().toString(36).slice(2));
@@ -108,11 +117,11 @@ async function enter(c){
   const name=($('nm')&&$('nm').value)||'Spieler';
   c=(c||'').trim().toUpperCase(); if(!c) return alert('Bitte Spielcode eingeben');
   let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ return alert('Fehler: '+e.message); }
-  if(!d||!d[0]) return alert('Spiel nicht gefunden');
-  code=c; S=d[0].state; last=JSON.stringify(S);
+  if(!d||!d[0]){ localStorage.removeItem('gcode'); return alert('Spiel nicht gefunden'); }
+  code=c; localStorage.gcode=c; S=d[0].state; last=JSON.stringify(S);
   if(!S.players.find(p=>p.id===me)){
     if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; S=null; return render(); }
-    S.players.push({id:me,name,color:COL[S.players.length],pos:0,money:1500,jail:0,out:false});
+    S.players.push({id:me,name,color:COL[S.players.length],tk:TK[S.players.length],pos:0,money:1500,jail:0,out:false});
     await save();
   }
   render();
@@ -120,8 +129,8 @@ async function enter(c){
 
 async function create(){
   const c=Math.random().toString(36).slice(2,6).toUpperCase();
-  const st={players:[{id:me,name:$('nm').value||'Spieler',color:COL[0],pos:0,money:1500,jail:0,out:false}],
-    turn:0,owners:{},houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
+  const st={players:[{id:me,name:$('nm').value||'Spieler',color:COL[0],tk:TK[0],pos:0,money:1500,jail:0,out:false}],
+    turn:0,owners:{},bh:32,bt:12,pot:0,trade:null,houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
   try{ await api('POST','',{code:c,state:st},'return=minimal'); }
   catch(e){ return alert('Fehler: '+e.message); }
   enter(c);
@@ -150,15 +159,29 @@ function toJail(p){ p.pos=10; p.jail=3; S.dbl=false; S.nd=0; log(p.name+' muss i
 function move(p,s){
   const np=p.pos+s;
   if(np>=40){ p.money+=200; log(p.name+' kommt am Start vorbei: +200 €'); }
-  p.pos=np%40;
+  p.pos=np%40; land(p,s);
+}
+function land(p,s,nc){
   const f=F[p.pos]; log(p.name+' → '+f[0]);
   if(['prop','rail','util'].includes(f[1])){
     const o=S.owners[p.pos];
     if(!o) S.pending=p.pos;
-    else if(o!==p.id){ const r=rentOf(p.pos,s); pay(p,o,r); log(p.name+' zahlt '+r+' € Miete'); }
-  } else if(f[1]==='tax'){ pay(p,null,f[2]); log('Steuer: −'+f[2]+' €'); }
-  else if(f[1]==='ch'){ const c=CARDS[Math.floor(Math.random()*CARDS.length)]; p.money+=c[1]; log('Ereignis: '+c[0]+' ('+(c[1]>0?'+':'')+c[1]+' €)'); }
+    else if(o!==p.id){ const r=rentOf(p.pos,s); pay(p,o,r); log(p.name+' zahlt '+r+' € Miete an '+nm(o)); }
+  } else if(f[1]==='tax'){ pay(p,null,f[2]); S.pot=(S.pot||0)+f[2]; log('Steuer: −'+f[2]+' € (in den Rastplatz-Topf)'); }
+  else if(f[1]==='free'&&(S.pot||0)>0){ p.money+=S.pot; log('🅿️ '+p.name+' kassiert den Topf: +'+S.pot+' €'); S.pot=0; }
+  else if(f[1]==='ch'&&!nc) card(p);
   else if(f[1]==='goj') toJail(p);
+}
+function card(p){
+  const c=CARDS[Math.floor(Math.random()*CARDS.length)], t=c[1], v=c[2];
+  log('🃏 '+c[0]);
+  if(t==='m'){ p.money+=v; if(v<0) S.pot=(S.pot||0)-v; }
+  else if(t==='t'){ if(v<p.pos||v===0){ p.money+=200; log('+200 € Start'); } p.pos=v; land(p,7,true); }
+  else if(t==='b'){ p.pos=(p.pos+37)%40; land(p,7,true); }
+  else if(t==='j') toJail(p);
+  else if(t==='f') p.jf=(p.jf||0)+1;
+  else if(t==='e') S.players.filter(x=>!x.out&&x.id!==p.id).forEach(x=>{ if(v>0) pay(x,p.id,v); else pay(p,x.id,-v); });
+  else if(t==='r'){ let n=0; owns(p.id).forEach(i=>{ n+=H(i)===5?v[1]:H(i)*v[0]; }); pay(p,null,n); log('Reparaturen: −'+n+' €'); }
 }
 
 function roll(){
@@ -190,11 +213,18 @@ function chkA(){
   save();
 }
 
-// Bauen, Hypotheken
-function canBuild(i){ const g=grp(i),p=cur(); return g.length&&full(p.id,i)&&!g.some(k=>S.mort[k])&&H(i)<5&&H(i)<=Math.min(...g.map(H))&&p.money>=HC[F[i][4]]; }
-function canSell(i){ return H(i)>0&&H(i)>=Math.max(...grp(i).map(H)); }
-function build(i){ cur().money-=HC[F[i][4]]; S.houses[i]=H(i)+1; log(cur().name+' baut auf '+F[i][0]+' ('+hname(H(i))+')'); save(); }
-function sell(i){ cur().money+=HC[F[i][4]]/2; S.houses[i]=H(i)-1; log(cur().name+' verkauft Gebäude auf '+F[i][0]); save(); }
+const nm=id=>(S.players.find(x=>x.id===id)||{name:'?'}).name;
+// Bank, Bauen, Hypotheken, Kredit
+const BH=()=>S.bh??32, BT=()=>S.bt??12;
+function canBuild(i){ const g=grp(i),p=cur(),h=H(i); return g.length&&full(p.id,i)&&!g.some(k=>S.mort[k])&&h<5&&h<=Math.min(...g.map(H))&&p.money>=HC[F[i][4]]&&(h<4?BH()>0:BT()>0); }
+function canSell(i){ const h=H(i); return h>0&&h>=Math.max(...grp(i).map(H))&&(h<5||BH()>=4); }
+function build(i){ const h=H(i); if(h<4) S.bh=BH()-1; else { S.bt=BT()-1; S.bh=BH()+4; }
+  cur().money-=HC[F[i][4]]; S.houses[i]=h+1; log(cur().name+' baut auf '+F[i][0]+' ('+hname(H(i))+')'); save(); }
+function sell(i){ const h=H(i); if(h===5){ S.bt=BT()+1; S.bh=BH()-4; } else S.bh=BH()+1;
+  cur().money+=HC[F[i][4]]/2; S.houses[i]=h-1; log(cur().name+' verkauft Gebäude auf '+F[i][0]); save(); }
+function useJf(){ const p=cur(); p.jf--; p.jail=0; log(p.name+' löst die Freikarte ein'); save(); }
+function takeLoan(){ const p=cur(); p.money+=200; p.debt=(p.debt||0)+220; log('🏦 '+p.name+' nimmt 200 € Kredit (220 € Rückzahlung)'); save(); }
+function repay(){ const p=cur(); if(p.money<220) return; p.money-=220; p.debt=Math.max(0,(p.debt||0)-220); log('🏦 '+p.name+' tilgt 220 € Kredit'); save(); }
 function mortgage(i){ cur().money+=F[i][2]/2; S.mort[i]=true; log(cur().name+' nimmt Hypothek auf '+F[i][0]); save(); }
 function unmortgage(i){ const c=Math.ceil(F[i][2]*.55); if(cur().money<c) return; cur().money-=c; delete S.mort[i]; log(cur().name+' löst '+F[i][0]+' aus'); save(); }
 
@@ -212,60 +242,116 @@ function endTurn(){
   S.phase='roll'; S.pending=null; save();
 }
 
+// Handel & Anzeige
+let V=null, TR=null;
+const FACE='⚀⚁⚂⚃⚄⚅';
+const plist=a=>a.map(i=>F[i][0]).join(', ')||'–';
+const nw=q=>q.money-(q.debt||0)+owns(q.id).reduce((s,i)=>s+(S.mort[i]?F[i][2]/2:F[i][2])+H(i)*(F[i][4]?HC[F[i][4]]:0),0);
+const tradable=id=>owns(id).filter(i=>!grp(i).some(k=>H(k)));
+function openTrade(){ TR={to:null,gf:[],gt:[],mf:0,mt:0}; render(); }
+function pickTo(id){ TR.to=id; TR.gf=[]; TR.gt=[]; render(); }
+function tgl(side,i){ const a=TR[side], k=a.indexOf(i); if(k<0) a.push(i); else a.splice(k,1); render(); }
+function stp(side,n){ TR[side]=Math.max(0,TR[side]+n); render(); }
+function sendTrade(){ S.trade={from:me,to:TR.to,gf:TR.gf,gt:TR.gt,mf:TR.mf,mt:TR.mt}; TR=null; log('🤝 '+nm(me)+' bietet '+nm(S.trade.to)+' einen Handel an'); save(); }
+function declineTrade(){ log('🤝 Handel beendet'); S.trade=null; save(); }
+function acceptTrade(){
+  const t=S.trade, a=S.players.find(x=>x.id===t.from), b=S.players.find(x=>x.id===t.to);
+  if(a.money<t.mf||b.money<t.mt||t.gf.some(i=>S.owners[i]!==a.id)||t.gt.some(i=>S.owners[i]!==b.id)){ alert('Handel nicht mehr möglich'); return declineTrade(); }
+  a.money+=t.mt-t.mf; b.money+=t.mf-t.mt; t.gf.forEach(i=>S.owners[i]=b.id); t.gt.forEach(i=>S.owners[i]=a.id);
+  log('🤝 Handel: '+a.name+' ⇄ '+b.name); S.trade=null; save();
+}
+function leave(){ localStorage.removeItem('gcode'); code=null; S=null; render(); }
+
+function cardHtml(i){
+  const f=F[i], o=S.owners[i]; let t=`<h3 style="margin:0">${f[0]}</h3>`;
+  if(f[4]){ const r=f[3]; t+=`<div style="height:8px;background:${G[f[4]]}"></div><div>Miete: ${r} €<br>Ganze Farbe: ${r*2} €<br>1 Haus: ${r*5} € · 2: ${r*15} € · 3: ${r*30} € · 4: ${r*45} €<br>Hotel: ${r*60} €<br>Haus/Hotel kostet: ${HC[f[4]]} €</div>`; }
+  else if(f[1]==='rail') t+='<div>Miete: 25 / 50 / 100 / 200 € (je nach Anzahl Bahnhöfe)</div>';
+  else if(f[1]==='util') t+='<div>Miete: 4× Würfelsumme (10× mit beiden Liften)</div>';
+  else if(f[1]==='tax') t+=`<div>Zahle ${f[2]} € in den Rastplatz-Topf.</div>`;
+  else if(f[1]==='free') t+='<div>Wer hier landet, kassiert den Topf aus Steuern und Strafen.</div>';
+  if(f[2]&&f[1]!=='tax') t+=`<div>Preis: ${f[2]} € · Hypothek: ${f[2]/2} €<br>Besitzer: ${o?nm(o):'Bank'}${S.mort[i]?' (Hypothek)':''}</div>`;
+  return t+'<button class="sec" onclick="V=null;render()">Schließen</button>';
+}
+function draftHtml(){
+  const others=S.players.filter(x=>!x.out&&x.id!==me);
+  let h='<h3 style="margin:0">🤝 Handel anbieten</h3><div>Mit wem?</div><div>'+others.map(x=>`<button class="${TR.to===x.id?'':'sec'}" onclick="pickTo('${x.id}')">${x.name}</button>`).join(' ')+'</div>';
+  if(TR.to){
+    const tg=(side,i)=>`<button class="${TR[side].includes(i)?'':'sec'}" onclick="tgl('${side}',${i})">${F[i][0]}</button>`;
+    const mn=side=>`Geld: <b>${TR[side]} €</b> <button class="sec" onclick="stp('${side}',-50)">−50</button> <button class="sec" onclick="stp('${side}',50)">+50</button>`;
+    h+='<div><b>Du gibst:</b></div><div>'+(tradable(me).map(i=>tg('gf',i)).join(' ')||'keine Grundstücke')+'</div><div>'+mn('mf')+'</div>';
+    h+='<div><b>Du bekommst:</b></div><div>'+(tradable(TR.to).map(i=>tg('gt',i)).join(' ')||'keine Grundstücke')+'</div><div>'+mn('mt')+'</div>';
+  }
+  return h+`<button ${TR.to&&(TR.gf.length+TR.gt.length+TR.mf+TR.mt)>0?'':'disabled'} onclick="sendTrade()">Angebot senden</button><button class="sec" onclick="TR=null;render()">Abbrechen</button>`;
+}
+function modal(){
+  const t=S.trade; let h='';
+  if(V!==null) h=cardHtml(V);
+  else if(TR) h=draftHtml();
+  else if(t&&t.to===me) h=`<h3 style="margin:0">🤝 Handelsangebot von ${nm(t.from)}</h3><div>Du bekommst: ${plist(t.gf)}${t.mf?' + '+t.mf+' €':''}</div><div>Du gibst: ${plist(t.gt)}${t.mt?' + '+t.mt+' €':''}</div><button onclick="acceptTrade()">Annehmen</button><button class="sec" onclick="declineTrade()">Ablehnen</button>`;
+  else if(t&&t.from===me) h=`<h3 style="margin:0">🤝 Warte auf ${nm(t.to)}…</h3><button class="sec" onclick="declineTrade()">Zurückziehen</button>`;
+  return h?`<div class="ov"><div class="md">${h}</div></div>`:'';
+}
+
 function render(){
   const app=$('app');
-  if(!READY){ app.innerHTML='<div class="lobby"><b>Einrichtung fehlt</b><div>Trage oben in index.html SB_URL und SB_KEY ein (Supabase → Project Settings → API).</div></div>'; return; }
+  if(!READY){ app.innerHTML='<div class="lobby"><b>Einrichtung fehlt</b><div>Trage oben in index.html SB_URL und SB_KEY ein.</div></div>'; return; }
   if(!S){
     app.innerHTML=`<div class="lobby"><input id="nm" placeholder="Dein Name" maxlength="14">
       <button onclick="create()">Neues Spiel erstellen</button>
       <input id="cd" placeholder="Spielcode" maxlength="4" style="text-transform:uppercase">
-      <button class="sec" onclick="enter($('cd').value.toUpperCase())">Spiel beitreten</button></div>`;
+      <button class="sec" onclick="enter($('cd').value)">Spiel beitreten</button></div>`;
     return;
   }
   let cells='';
   F.forEach((f,i)=>{
     const [r,c]=pos(i), o=S.owners[i], op=o&&S.players.find(p=>p.id===o);
-    const tk=S.players.filter(p=>p.pos===i&&!p.out).map(p=>`<i style="background:${p.color}"></i>`).join('');
-    cells+=`<div class="c" style="grid-area:${r}/${c};${S.mort[i]?'opacity:.45':''}">
+    const tk=S.players.filter(p=>p.pos===i&&!p.out).map(p=>`<i style="color:${p.color}">${p.tk||'●'}</i>`).join('');
+    cells+=`<div class="c" onclick="V=${i};render()" style="grid-area:${r}/${c};cursor:pointer;${S.mort[i]?'opacity:.45':''}">
       <div class="bar" style="background:${f[4]?G[f[4]]:'transparent'}"></div>
       ${op?`<span class="own" style="background:${op.color}"></span>`:''}
       <div class="n">${f[0]}${f[2]?`<div class="p">${f[2]} €</div>`:''}${H(i)?`<div>${H(i)===5?'🏨':'🏠'.repeat(H(i))}</div>`:''}</div><div class="tk">${tk}</div></div>`;
   });
-  const p=cur(), mine=p.id===me, lobby=S.phase==='lobby', A=S.auction, meP=S.players.find(x=>x.id===me);
+  const p=cur(), mine=p.id===me, lobby=S.phase==='lobby', A=S.auction, meP=S.players.find(x=>x.id===me)||{money:0,out:true};
   const live=!lobby&&S.phase!=='over';
   let mid=`<b>Spielcode: ${code}</b>`;
   if(lobby) mid+=`<div>Warte auf Spieler (${S.players.length}/6)…</div>`+(S.players[0].id===me?`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button>`:'<div>Der Ersteller startet das Spiel.</div>');
   else if(S.phase==='over') mid+='<div>'+S.log[0]+'</div>';
   else if(A){
-    mid+=`<div>🔨 Versteigerung: ${F[A.i][0]}</div><div>Gebot: ${A.bid} €${A.who?' ('+S.players.find(x=>x.id===A.who).name+')':''}</div>`;
+    mid+=`<div>🔨 Versteigerung: ${F[A.i][0]}</div><div>Gebot: ${A.bid} €${A.who?' ('+nm(A.who)+')':''}</div>`;
     if(!A.out.includes(me)&&!meP.out){
       mid+=[10,50,100].map(n=>`<button ${meP.money<A.bid+n?'disabled':''} onclick="bid(${n})">+${n}</button>`).join(' ');
       if(A.who!==me) mid+='<button class="sec" onclick="passA()">Passen</button>';
     }
   } else {
-    mid+=`<div class="dice">🎲 ${S.dice[0]} ${S.dice[1]}</div><div>${mine?'Du bist dran':p.name+' ist dran'}${p.jail?' (im Stau)':''}</div>`;
+    const d=S.dice.map(x=>x?FACE[x-1]:'🎲').join(' ');
+    mid+=`<div class="dice" key="${S.log.length}">${d}</div><div>${mine?'Du bist dran':p.name+' ist dran'}${p.jail?' (im Stau)':''}</div>`;
     if(mine&&S.phase==='roll'){
-      if(p.jail>0) mid+=`<button class="sec" onclick="payJail()" ${p.money<50?'disabled':''}>50 € zahlen</button>`;
+      if(p.jail>0){ mid+=`<button class="sec" onclick="payJail()" ${p.money<50?'disabled':''}>50 € zahlen</button>`; if(p.jf>0) mid+='<button class="sec" onclick="useJf()">🔓 Freikarte</button>'; }
       mid+=`<button onclick="roll()">${p.jail?'Pasch versuchen':S.dbl?'Nochmal würfeln':'Würfeln'}</button>`;
     }
     if(mine&&S.phase==='act'){
       if(S.pending!=null) mid+=`<button onclick="buy()" ${p.money<F[S.pending][2]?'disabled':''}>${F[S.pending][0]} kaufen (${F[S.pending][2]} €)</button><button class="sec" onclick="startAuction()">Versteigern</button>`;
       else mid+=`<button class="sec" onclick="endTurn()" ${p.money<0?'disabled':''}>${S.dbl?'Nochmal würfeln':'Zug beenden'}</button>`;
-      if(p.money<0) mid+='<div>Im Minus! Hypothek aufnehmen oder</div><button style="background:#c62828" onclick="giveUp()">Aufgeben</button>';
+      if(p.money<0) mid+='<div>Im Minus! Hypothek, Kredit, Handel – oder</div><button style="background:#c62828" onclick="giveUp()">Aufgeben</button>';
     }
+    mid+=`<div>🅿️ Topf: ${S.pot||0} €</div>`;
   }
-  const pls=S.players.map((q,i)=>`<div class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}">${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b></div>`).join('');
+  const pls=S.players.map((q,i)=>`<div class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}">${q.tk||''} ${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}</div></div>`).join('');
   const can=live&&mine&&!A&&!meP.out;
+  const bank=`<div class="pl" style="border-color:#888">🏦 <b>Bank</b>: ${BH()} Häuser · ${BT()} Hotels · ${F.filter((f,i)=>f[2]&&!S.owners[i]).length} Grundstücke frei
+    ${can?`<div style="margin-top:4px"><button onclick="takeLoan()" ${(p.debt||0)>=660?'disabled':''}>Kredit +200</button> <button class="sec" onclick="repay()" ${!p.debt||p.money<220?'disabled':''}>Tilgen 220</button></div>`:''}
+    ${live&&!meP.out&&!S.trade&&!A?'<div style="margin-top:4px"><button class="sec" onclick="openTrade()">🤝 Handeln</button></div>':''}</div>`;
   const props=owns(me).sort((a,b)=>a-b).map(i=>`<div class="pr"><span>${F[i][0]}${H(i)?' · '+hname(H(i)):''}${S.mort[i]?' · Hyp.':''}</span>${can?`<span>
     ${F[i][4]&&!S.mort[i]&&canBuild(i)?`<button onclick="build(${i})" title="Bauen">🏠+</button>`:''}
     ${canSell(i)?`<button class="sec" onclick="sell(${i})" title="Verkaufen">🏠−</button>`:''}
     ${!S.mort[i]&&!grp(i).some(k=>H(k))?`<button class="sec" onclick="mortgage(${i})" title="Hypothek">Hyp.</button>`:''}
     ${S.mort[i]?`<button onclick="unmortgage(${i})" ${p.money<Math.ceil(F[i][2]*.55)?'disabled':''}>Lösen</button>`:''}</span>`:''}</div>`).join('');
   app.innerHTML=`<div class="wrap"><div class="board">${cells}<div class="mid">${mid}</div></div>
-    <div class="side">${pls}<h3 style="margin:8px 0 4px;font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log" style="margin-top:6px">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div></div></div>`;
+    <div class="side">${pls}${bank}<h3 style="margin:8px 0 4px;font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log" style="margin-top:6px">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" style="margin-top:6px" onclick="leave()">Spiel verlassen</button></div></div>${modal()}`;
 }
 
 render();
+if(localStorage.gcode) enter(localStorage.gcode);
 </script>
 </body>
 </html>
