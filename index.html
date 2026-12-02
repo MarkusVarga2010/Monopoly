@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-=== EINMALIG IN SUPABASE (SQL Editor) AUSFÜHREN (unverändert) ===
+=== EINMALIG IN SUPABASE (SQL Editor) AUSFÜHREN (unverändert, siehe supabase.sql) ===
 create table if not exists games (code text primary key, state jsonb not null, updated_at timestamptz default now());
 alter table games enable row level security;
 create policy "games_all" on games for all using (true) with check (true);
@@ -257,8 +257,8 @@ dm('vbg','Vorarlberg','🧀','Bodensee, Bregenzerwald und Arlberg.','Lauterach,L
 dm('ch','Schweiz','🇨🇭','Matterhorn, Seen und Bahnhofstrasse.','Schaffhausen,Chur,Aarau,Solothurn,Winterthur,St. Gallen,Appenzell,Locarno,Lugano,Interlaken,Thunersee,Montreux,Schloss Chillon,Rheinfall,Eiger,Jungfraujoch,Zermatt,Matterhorn,Genf,Luzern Kapellbrücke,Bern Zytglogge,Zürich Bahnhofstrasse','HB Zürich,Bhf Bern,Bhf Basel SBB,Bhf Luzern','Gornergratbahn,Rigi-Bahn','Zermatt,Matterhorn');
 ['pyhrn','ooe','noe','stmk','ktn','sbg','tirol','vbg','bgld','wien','ch','world','space','pirat'].forEach(k=>{const v=MAPS[k];delete MAPS[k];MAPS[k]=v});
 const TK=['🚜','🚂','⛷️','🐄','🍺','🔔'];
-const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],
-['Rücke vor zum Start (+200 €)','t',0],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],
+const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],['Bankirrtum zu deinen Gunsten','m',200],['Beförderung: Gehaltserhöhung','m',120],['Bußgeld wegen Raserei','m',-40],['Steuerrückzahlung','m',60],
+['Rücke vor zum Start (+200 €)','t',0],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],['Rücke vor zum nächsten Bahnhof','n'],['Rücke vor zur nächsten Bahn (Seilbahn)','u'],
 ['Du kommst aus dem Stau frei (Karte behalten)','f'],['Geburtstag: jeder Mitspieler schenkt dir 30 €','e',30],['Vereinsausflug: zahle jedem Mitspieler 25 €','e',-25],['Hausreparatur: 25 € pro Haus, 100 € pro Hotel','r',[25,100]]];
 
 // ===== Einstellungen (nur auf diesem Gerät) =====
@@ -326,7 +326,7 @@ async function enter(c){
   c=(c||'').trim().toUpperCase(); if(!c) return alert('Bitte Spielcode eingeben');
   let d; try{ d=await api('GET','?code=eq.'+c+'&select=state'); }catch(e){ return alert('Fehler: '+e.message); }
   if(!d||!d[0]){ localStorage.removeItem('gcode'); return alert('Spiel nicht gefunden'); }
-  code=c; localStorage.gcode=c; localStorage.mg=JSON.stringify([c].concat(mg().filter(x=>x!==c)).slice(0,8)); S=d[0].state;syncMap(); last=JSON.stringify(S);
+  code=c; localStorage.gcode=c; localStorage.mg=JSON.stringify([c].concat(mg().filter(x=>x!==c)).slice(0,8)); S=d[0].state;syncMap(); last=JSON.stringify(S); EVSEEN=S.ev?S.ev.id:null;
   if(!S.players.find(p=>p.id===me)){
     if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; S=null; localStorage.removeItem('gcode'); return render(); }
     if(!name) name=(prompt('Dein Name?','')||'Spieler').slice(0,14);
@@ -358,8 +358,8 @@ const H=i=>S.houses[i]||0;
 const hname=n=>n===5?'Hotel':n+' Haus'+(n>1?'häuser':'');
 
 function start(){ if(S.players.length<2) return; const m=(S.opt&&S.opt.money)||1500; S.players.forEach(p=>p.money=m); S.phase='roll'; log('Das Spiel beginnt!'); save(); }
-function opt(k){ S.opt=S.opt||{money:1500,pot:1}; if(k==='money'){ const a=[1000,1500,2000,3000]; S.opt.money=a[(a.indexOf(S.opt.money)+1)%a.length]; } else S.opt.pot=S.opt.pot===0?1:0; save(); }
-function pay(p,to,amt){ p.money-=amt; if(to) S.players.find(x=>x.id===to).money+=amt; }
+function opt(k){ S.opt=S.opt||{money:1500,pot:1}; if(k==='money'){ const a=[1000,1500,2000,3000]; S.opt.money=a[(a.indexOf(S.opt.money)+1)%a.length]; } else if(k==='go2') S.opt.go2=S.opt.go2?0:1; else S.opt.pot=S.opt.pot===0?1:0; save(); }
+function pay(p,to,amt){ p.money-=amt; if(to){ S.players.find(x=>x.id===to).money+=amt; if(p.money<0) p.cr=to; } else if(p.money<0) p.cr=null; }
 function rentOf(i,s){
   const f=F[i],o=S.owners[i];
   if(S.mort[i]) return 0;
@@ -374,29 +374,39 @@ function toJail(p){ p.pos=10; p.jail=3; S.dbl=false; S.nd=0; log(p.name+' muss i
 function move(p,s){
   const np=p.pos+s;
   if(np>=40){ p.money+=200; log(p.name+' kommt am Start vorbei: +200 €'); }
-  p.pos=np%40; land(p,s);
+  p.pos=np%40; if(p.pos===0&&S.opt&&S.opt.go2){ p.money+=200; log('🏁 Landung auf Start: Extra +200 €'); } land(p,s);
 }
-function land(p,s,nc){
+function land(p,s,nc,k){
   const f=F[p.pos]; log(p.name+' → '+f[0]);
   if(['prop','rail','util'].includes(f[1])){
     const o=S.owners[p.pos];
     if(!o) S.pending=p.pos;
-    else if(o!==p.id){ const r=rentOf(p.pos,s); pay(p,o,r); log(p.name+' zahlt '+r+' € Miete an '+nm(o)); }
+    else if(o!==p.id){ let r=rentOf(p.pos,s); if(k==='rail2') r*=2; if(k==='util10'&&!S.mort[p.pos]) r=10*s; pay(p,o,r); log(p.name+' zahlt '+r+' € Miete an '+nm(o)); }
   } else if(f[1]==='tax'){ pay(p,null,f[2]); addPot(f[2]); log('Steuer: −'+f[2]+' €'+(S.opt&&S.opt.pot===0?'':' (in den Rastplatz-Topf)')); }
   else if(f[1]==='free'&&(S.pot||0)>0){ p.money+=S.pot; log('🅿️ '+p.name+' kassiert den Topf: +'+S.pot+' €'); S.pot=0; }
   else if(f[1]==='ch'&&!nc) card(p);
   else if(f[1]==='goj') toJail(p);
 }
+let EVSEEN=null;
+const evHtml=()=>`<h3>🎴 Ereignis für ${esc(S.ev.who)}</h3><div style="font-weight:800;font-size:1.1rem">${esc(S.ev.txt)}</div><div>${esc(S.ev.ex)}</div><button onclick="EVSEEN=S.ev.id;render()">OK</button>`;
 function card(p){
-  const CL=CARDS.concat(MP().tr.map(x=>[x[0],'t',x[1]])), c=CL[Math.floor(Math.random()*CL.length)], t=c[1], v=c[2];
+  const CL=CARDS.concat(MP().tr.map(x=>[x[0],'t',x[1]]));
+  if(!S.deck||!S.deck.length||S.deck.some(i=>i>=CL.length)){ S.deck=CL.map((_,i)=>i); for(let i=S.deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [S.deck[i],S.deck[j]]=[S.deck[j],S.deck[i]]; } }
+  const c=CL[S.deck.pop()], t=c[1], v=c[2]; let ex='';
   log('🃏 '+c[0]);
-  if(t==='m'){ p.money+=v; if(v<0) addPot(-v); }
-  else if(t==='t'){ if(v<p.pos||v===0){ p.money+=200; log('+200 € Start'); } p.pos=v; land(p,7,true); }
-  else if(t==='b'){ p.pos=(p.pos+37)%40; land(p,7,true); }
-  else if(t==='j') toJail(p);
-  else if(t==='f') p.jf=(p.jf||0)+1;
-  else if(t==='e') S.players.filter(x=>!x.out&&x.id!==p.id).forEach(x=>{ if(v>0) pay(x,p.id,v); else pay(p,x.id,-v); });
-  else if(t==='r'){ let n=0; owns(p.id).forEach(i=>{ n+=H(i)===5?v[1]:H(i)*v[0]; }); pay(p,null,n); log('Reparaturen: −'+n+' €'); }
+  if(t==='m'){ p.money+=v; ex=v>0?'Die Bank zahlt dir '+v+' €.':'Du zahlst '+(-v)+' €'+(S.opt&&S.opt.pot===0?' an die Bank.':' – das Geld landet im Rastplatz-Topf.'); if(v<0) addPot(-v); }
+  else if(t==='t'){ const pass=v<p.pos||v===0; ex='Du rückst direkt auf „'+F[v][0]+'“ vor.'+(pass?' Du kommst dabei am Start vorbei: +200 €.':'')+' Dort gilt das Feld wie gewohnt (kaufen, Miete zahlen …).'; if(pass){ p.money+=200; log('+200 € Start'); } p.pos=v; land(p,7,true); }
+  else if(t==='b'){ ex='Du gehst 3 Felder zurück. Das Feld wird normal ausgeführt, nur Ereigniskarten werden dort nicht erneut gezogen.'; p.pos=(p.pos+37)%40; land(p,7,true); }
+  else if(t==='j'){ ex='Du gehst direkt in den Stau – ohne Start und ohne 200 €. Raus kommst du per Pasch, für 50 € oder mit einer Freikarte (nach 3 Runden zahlst du automatisch 50 €).'; toJail(p); }
+  else if(t==='f'){ ex='Du behältst diese Karte und kannst sie im Stau einlösen, um kostenlos frei zu kommen.'; p.jf=(p.jf||0)+1; }
+  else if(t==='e'){ ex=v>0?'Jeder aktive Mitspieler zahlt dir '+v+' €.':'Du zahlst jedem aktiven Mitspieler '+(-v)+' €.'; S.players.filter(x=>!x.out&&x.id!==p.id).forEach(x=>{ if(v>0) pay(x,p.id,v); else pay(p,x.id,-v); }); }
+  else if(t==='r'){ let n=0; owns(p.id).forEach(i=>{ n+=H(i)===5?v[1]:H(i)*v[0]; }); ex='Du zahlst '+v[0]+' € pro Haus und '+v[1]+' € pro Hotel an die Bank. Das macht bei dir '+n+' €.'; pay(p,null,n); log('Reparaturen: −'+n+' €'); }
+  else if(t==='n'||t==='u'){ const k=t==='n'?'rail':'util'; let i=p.pos; do{ i=(i+1)%40; }while(F[i][1]!==k);
+    const pass=i<p.pos; if(pass){ p.money+=200; log('+200 € Start'); }
+    ex=t==='n'?'Du rückst zum nächsten Bahnhof vor'+(pass?' (am Start vorbei: +200 €)':'')+'. Gehört er einem Mitspieler, zahlst du die doppelte Miete; ist er frei, darfst du ihn kaufen.'
+      :'Du rückst zur nächsten Bahn vor'+(pass?' (am Start vorbei: +200 €)':'')+'. Gehört sie einem Mitspieler, zahlst du das 10-fache deiner letzten Würfelsumme; ist sie frei, darfst du sie kaufen.';
+    p.pos=i; land(p,(S.dice[0]||0)+(S.dice[1]||0)||7,true,t==='n'?'rail2':'util10'); }
+  S.ev={id:Date.now()+Math.random(),who:p.name,txt:c[0],ex};
 }
 
 function roll(){
@@ -457,7 +467,7 @@ function kick(id){ if(confirm(nm(id)+' aus dem Spiel entfernen?')){ removePlayer
 function rematch(){
   S.players=S.players.filter(p=>!p.left);
   S.players.forEach((p,i)=>{ Object.assign(p,{pos:0,money:(S.opt&&S.opt.money)||1500,jail:0,out:false,debt:0,jf:0,color:COL[i],tk:TK[i]}); });
-  Object.assign(S,{owners:{},houses:{},mort:{},bh:32,bt:12,pot:0,trade:null,auction:null,dbl:false,nd:0,pending:null,dice:[0,0],turn:0,phase:'lobby',log:['Neue Runde – Einstellungen anpassen und starten']});
+  Object.assign(S,{ev:null,deck:null,owners:{},houses:{},mort:{},bh:32,bt:12,pot:0,trade:null,auction:null,dbl:false,nd:0,pending:null,dice:[0,0],turn:0,phase:'lobby',log:['Neue Runde – Einstellungen anpassen und starten']});
   save();
 }
 
@@ -527,8 +537,9 @@ function mortgage(i){ cur().money+=F[i][2]/2; S.mort[i]=true; log(cur().name+' n
 function unmortgage(i){ const c=Math.ceil(F[i][2]*.55); if(cur().money<c) return; cur().money-=c; delete S.mort[i]; log(cur().name+' löst '+F[i][0]+' aus'); save(); }
 
 function giveUp(){
-  const p=cur(); p.out=true; log(p.name+' ist pleite!');
-  for(const k in S.owners) if(S.owners[k]===p.id){ delete S.owners[k]; delete S.houses[k]; delete S.mort[k]; }
+  const p=cur(), cr=p.cr&&S.players.find(x=>x.id===p.cr&&!x.out); p.out=true; log(p.name+' ist pleite!');
+  for(const k in S.owners) if(S.owners[k]===p.id){ const h=H(k); if(h===5) S.bt=BT()+1; else S.bh=BH()+h; delete S.houses[k]; if(cr) S.owners[k]=cr.id; else { delete S.owners[k]; delete S.mort[k]; } }
+  if(cr){ log('Alle Grundstücke von '+p.name+' gehen an '+cr.name); if(p.jf) cr.jf=(cr.jf||0)+p.jf; }
   S.dbl=false; endTurn();
 }
 function endTurn(){
@@ -570,6 +581,11 @@ function cardHtml(i){
   else if(f[1]==='util') r=row('1 Bahn','4× Würfelsumme')+row('Beide Bahnen','10× Würfelsumme');
   else if(f[1]==='tax') r=`<div>Zahle ${f[2]} €${S.opt&&S.opt.pot===0?'.':' in den Rastplatz-Topf.'}</div>`;
   else if(f[1]==='free') r='<div>Wer hier landet, kassiert den Topf aus Steuern und Strafen (falls aktiviert).</div>';
+  const INFO={go:'Kommst du hier vorbei, gibt es 200 € von der Bank. Mit der Lobby-Regel gibt es bei genauer Landung auf Start sogar 400 €.',
+    jail:'Der Stau: Wer nur vorbeikommt, ist einfach zu Besuch. Wer hineingeschickt wird, kommt per Pasch, für 50 € oder mit einer Freikarte heraus. Miete kassieren darfst du trotzdem.',
+    goj:'Wer hier landet, muss direkt in den Stau, ohne 200 € zu bekommen.',
+    ch:'Du ziehst die oberste Karte vom gemischten Ereignisstapel; erst wenn alle gezogen sind, wird neu gemischt. Mögliche Ereignisse: Geld von oder an die Bank (Strafen kommen in den Rastplatz-Topf), Geschenke von oder an Mitspieler, Hausreparaturen, Vorrücken (Start +200 €), 3 Felder zurück, nächster Bahnhof (doppelte Miete), nächste Bahn (10× Würfelsumme), Stau oder Freikarte.'};
+  if(INFO[f[1]]) r+=`<div>${INFO[f[1]]}</div>`;
   const meta=f[2]&&f[1]!=='tax'?row('Preis',f[2]+' €')+row('Hypothek',f[2]/2+' €')+row('Besitzer',(o?nm(o):'Bank')+(S.mort[i]?' (Hypothek)':'')):'';
   return `<div class="deed"><div class="dh" style="background:${col}"><h3>${f[0]}</h3></div><div class="db">${ds?`<p>${ds}</p>`:''}${r}${meta}<button class="sec" onclick="V=null;render()">Schließen</button></div></div>`;
 }
@@ -582,12 +598,12 @@ function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Bauen:</b> Mit einer kompletten Farbgruppe kannst du Häuser (bis 4) und dann ein Hotel bauen – immer gleichmäßig verteilt. Die Bank hat nur 32 Häuser und 12 Hotels.</li>
 <li><b>Pasch:</b> Du würfelst nochmal. Dreimal in Folge Pasch führt in den Stau.</li>
 <li><b>Stau:</b> Rauskommen per Pasch, 50 € oder Freikarte. Nach 3 Runden zahlst du 50 €.</li>
-<li><b>Ereignisfelder 🎴:</b> Zufällige Karten mit Geld, Reisen oder Stau.</li>
+<li><b>Ereignisfelder 🎴:</b> Die oberste Karte des gemischten Stapels wird gezogen und für alle erklärt: Geld, Strafen, Geschenke, Reparaturen, Reisen, Stau und Freikarten. Neu: nächster Bahnhof (doppelte Miete) und nächste Bahn (10× Würfelsumme).</li>
 <li><b>Steuern & Rastplatz:</b> Steuern und Strafen kommen in den Topf. Wer auf den Rastplatz 🅿️ kommt, kassiert ihn (abschaltbar in der Lobby).</li>
 <li><b>Hypothek:</b> Grundstück ohne Häuser beleihen (halber Preis), Auslösen kostet +10 %.</li>
 <li><b>Kredit:</b> 200 € von der Bank, 220 € Rückzahlung (max. 660 € Schulden).</li>
 <li><b>Handel 🤝:</b> Grundstücke und Geld mit Mitspielern tauschen.</li>
-<li><b>Pleite:</b> Bei Minus verkaufen, beleihen, handeln – oder aufgeben.</li>
+<li><b>Pleite:</b> Bei Minus verkaufen, beleihen, handeln – oder aufgeben. Schuldest du einem Mitspieler Geld, bekommt er alle deine Grundstücke und Freikarten; Häuser gehen an die Bank zurück.</li>
 <li><b>Bedienung:</b> Feld antippen = Infokarte. Leertaste = würfeln. Code-Button teilt einen Einladungslink. Am Handy das Gerät quer halten.</li>
 <li><b>Mehrspieler:</b> „Mit Freunden spielen“, Code oder Link teilen, in der Lobby Startgeld wählen und starten. Bis zu 6 Spieler, auch gemischt mit Computergegnern.</li></ul>`; }
 function setHtml(){
@@ -618,6 +634,7 @@ function modal(){
   const t=S.trade; let h='';
   if(V!==null) h=cardHtml(V);
   else if(TR) h=draftHtml();
+  else if(S.ev&&S.ev.id!==EVSEEN) h=evHtml();
   else if(t&&t.to===me) h=`<h3>🤝 Handelsangebot von ${nm(t.from)}</h3><div>Du bekommst: ${plist(t.gf)}${t.mf?' + '+t.mf+' €':''}</div><div>Du gibst: ${plist(t.gt)}${t.mt?' + '+t.mt+' €':''}</div><button onclick="acceptTrade()">Annehmen</button><button class="sec" onclick="declineTrade()">Ablehnen</button>`;
   else if(t&&t.from===me) h=`<h3>🤝 Warte auf ${nm(t.to)}…</h3><button class="sec" onclick="declineTrade()">Zurückziehen</button>`;
   return h?`<div class="ov"><div class="md">${h}</div></div>`:'';
@@ -645,7 +662,7 @@ function render(){
   let mid='';
   if(lobby){ const nb=S.players.filter(x=>x.bot).length;
     mid+=`<div>${S.players.map(x=>(x.tk||'')+(x.bot?'🤖':'')+x.name).join(', ')}</div><div>${S.players.length}/6 Spieler · mindestens 2 (Computer zählen mit)</div>`;
-    if(host) mid+=`<div><button class="sec" onclick="opt('money')">💶 Startgeld ${O.money} €</button> <button class="sec" onclick="opt('pot')">🅿️ Topf ${O.pot===0?'aus':'an'}</button> <select onchange="setMap(this.value)" aria-label="Karte">${Object.keys(MAPS).map(k=>`<option value="${k}" ${k===(S.map||'pyhrn')?'selected':''}>${MAPS[k].em} ${MAPS[k].n}</option>`).join('')}</select></div><div><button class="sec" onclick="addBot()" ${S.players.length>=6?'disabled':''}>🤖 Computer +</button> `+(nb?'<button class="sec" onclick="delBot()">Computer −</button> ':'')+`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button></div>`;
+    if(host) mid+=`<div><button class="sec" onclick="opt('money')">💶 Startgeld ${O.money} €</button> <button class="sec" onclick="opt('pot')">🅿️ Topf ${O.pot===0?'aus':'an'}</button> <button class="sec" onclick="opt('go2')">🏁 Start-Landung ${O.go2?'400':'200'} €</button> <select onchange="setMap(this.value)" aria-label="Karte">${Object.keys(MAPS).map(k=>`<option value="${k}" ${k===(S.map||'pyhrn')?'selected':''}>${MAPS[k].em} ${MAPS[k].n}</option>`).join('')}</select></div><div><button class="sec" onclick="addBot()" ${S.players.length>=6?'disabled':''}>🤖 Computer +</button> `+(nb?'<button class="sec" onclick="delBot()">Computer −</button> ':'')+`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button></div>`;
     else mid+=`<div>${MP().em} ${MP().n} · Startgeld ${O.money} € · Topf ${O.pot===0?'aus':'an'}</div><div>Der Ersteller startet das Spiel.</div>`; }
   else if(S.phase==='over'){
     const rk=[...S.players].sort((a,b)=>(a.out-b.out)||nw(b)-nw(a));
@@ -720,7 +737,7 @@ function recStat(rk){ const k='rec_'+code; if(localStorage[k]) return; localStor
 (async()=>{ if(SESS&&SESS.rt&&Date.now()>SESS.exp-60000){ try{ const j=await auth('token?grant_type=refresh_token',{refresh_token:SESS.rt});
     SESS.at=j.access_token; SESS.rt=j.refresh_token; SESS.exp=Date.now()+(j.expires_in||3600)*1000; localStorage.sess=JSON.stringify(SESS);
   }catch(e){ if(!S&&/refresh|invalid|not found/i.test(e.message)) logout(); } } loadMine(); })();
-function setMap(k){ S.map=k; syncMap(); save(); }
+function setMap(k){ S.map=k; S.deck=null; syncMap(); save(); }
 function react(e){ if(!S||S.phase==='over') return; S.log.unshift(nm(me)+': '+e); S.log=S.log.slice(0,30); save(); }
 function nextMap(){ const ids=Object.keys(MAPS); S.map=ids[(ids.indexOf(S.map||'pyhrn')+1)%ids.length]; syncMap(); save(); }
 const acctRow=()=>`<div class="set"><span>👤 ${SESS?esc(SESS.name||SESS.email)+' (angemeldet)':'Gast – Fortschritt nur auf diesem Gerät'}</span>${S?'':SESS?'<button class="sec" onclick="logout()">Abmelden</button>':'<button class="sec" onclick="U=null;W=\'login\';render()">Anmelden</button>'}</div>`;
