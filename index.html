@@ -177,6 +177,35 @@ input{-webkit-user-select:text;user-select:text;font-size:16px}
  .mpv{justify-content:flex-start}.feat{display:none}
 }
 select{font:inherit;padding:.4em .6em;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);max-width:100%}
+
+/* ===== v3: Look & Feel ===== */
+body{background:radial-gradient(1200px 700px at 50% -10%,var(--bg),var(--bg2)) fixed}
+button{background:linear-gradient(var(--btn),color-mix(in srgb,var(--btn) 78%,#000));box-shadow:0 3px 0 #0004,0 6px 12px #0002;transition:transform .1s,filter .15s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button.sec{background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+button.go,button.danger{background:linear-gradient(var(--red),color-mix(in srgb,var(--red) 78%,#000))}
+.board{border-width:4px;box-shadow:0 18px 40px #0004,0 0 0 6px var(--card),0 0 0 8px var(--sp)}
+.c{transition:background .2s,transform .15s}
+.c:hover{background:var(--bg);z-index:3;transform:scale(1.07);box-shadow:0 6px 18px #0003}
+.c .bar{box-shadow:inset 0 -2px 0 #0003}
+.c.here{animation:pu 1.4s ease-in-out infinite;z-index:2}
+@keyframes pu{50%{box-shadow:inset 0 0 0 3px var(--gold),0 0 14px var(--gold)}}
+.tk i{box-shadow:0 2px 6px #0009;font-size:clamp(9px,1.9vw,15px)}
+.tk i.hop{animation:hop .7s}
+@keyframes hop{0%{transform:none}30%{transform:translateY(-16px) scale(1.3)}60%{transform:scale(.9)}100%{transform:none}}
+.own{width:1.3em;height:1.3em}
+.mid::after{content:"Spital-Opoly";position:absolute;top:9%;font-family:var(--h);font-weight:700;font-size:clamp(14px,4vw,34px);color:var(--sp);opacity:.18;letter-spacing:.08em;pointer-events:none}
+.pl{border-radius:14px;transition:transform .2s}.pl.act{transform:translateX(-4px)}
+.dots{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}.dots s{display:block;width:.85em;height:.85em;border-radius:3px;box-shadow:0 0 0 1px #0004}.dots s.m{opacity:.3}
+.dice{display:flex;gap:.35em;align-items:center;justify-content:center}
+.die{display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);width:1em;height:1em;padding:.1em;background:#fff;border-radius:.2em;box-shadow:0 .06em .15em #0007,inset 0 -.05em 0 #0002}
+.die i{border-radius:50%;margin:14%}.die i.on{background:#1a1a1a}
+.toast{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));background:var(--card);color:var(--tx);padding:.6em 1.1em;border-radius:99px;box-shadow:var(--sh),0 0 0 2px var(--gold);font-weight:700;z-index:25;animation:ti 3.6s forwards;max-width:92vw;font-size:.9rem;pointer-events:none}
+.toast.bad{box-shadow:var(--sh),0 0 0 2px var(--red)}
+@keyframes ti{0%{opacity:0;transform:translate(-50%,20px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,0)}}
+.evi{font-size:3.2rem;text-align:center;animation:shk .5s}
+.evb{font-size:1.2rem;font-weight:800;padding:12px;border-radius:12px;background:var(--bg2);text-align:center}
+.pr span:first-child{display:flex;align-items:center;gap:6px}.pr i{width:.7em;height:.7em;border-radius:3px;display:inline-block;flex:none}
 </style>
 </head>
 <body>
@@ -387,8 +416,9 @@ function land(p,s,nc,k){
   else if(f[1]==='ch'&&!nc) card(p);
   else if(f[1]==='goj') toJail(p);
 }
-let EVSEEN=null;
-const evHtml=()=>`<h3>🎴 Ereignis für ${esc(S.ev.who)}</h3><div style="font-weight:800;font-size:1.1rem">${esc(S.ev.txt)}</div><div>${esc(S.ev.ex)}</div><button onclick="EVSEEN=S.ev.id;render()">OK</button>`;
+let EVSEEN=null,PP={},LT=null;
+function toast(t){ const e=document.createElement('div'); e.className='toast'+(/zahlt|Steuer|pleite|Stau|−/.test(t)?' bad':''); e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),3700); }
+const evHtml=()=>`<div class="evi">🎴</div><h3 style="text-align:center">Ereignis für ${esc(S.ev.who)}</h3><div class="evb">${esc(S.ev.txt)}</div><div>${esc(S.ev.ex)}</div><button onclick="EVSEEN=S.ev.id;render()">OK</button>`;
 function card(p){
   const CL=CARDS.concat(MP().tr.map(x=>[x[0],'t',x[1]]));
   if(!S.deck||!S.deck.length||S.deck.some(i=>i>=CL.length)){ S.deck=CL.map((_,i)=>i); for(let i=S.deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [S.deck[i],S.deck[j]]=[S.deck[j],S.deck[i]]; } }
@@ -569,7 +599,7 @@ function acceptTrade(){
   a.money+=t.mt-t.mf; b.money+=t.mf-t.mt; t.gf.forEach(i=>S.owners[i]=b.id); t.gt.forEach(i=>S.owners[i]=a.id);
   log('🤝 Handel: '+a.name+' ⇄ '+b.name); S.trade=null; save();
 }
-function leave(){ localStorage.removeItem('gcode'); code=null; S=null; wm=false; loadMine(); render(); }
+function leave(){ LT=null; PP={}; localStorage.removeItem('gcode'); code=null; S=null; wm=false; loadMine(); render(); }
 
 function cardHtml(i){
   const f=F[i], o=S.owners[i], col=f[4]?G[f[4]]:'var(--sp)';
@@ -649,13 +679,15 @@ function render(){
   F.forEach((f,i)=>{
     const [r,c]=pos(i), o=S.owners[i], op=o&&S.players.find(p=>p.id===o);
     const side=i%10===0?'k':i<10?'b':i<20?'l':i<30?'t':'r';
-    const tk=S.players.filter(p=>p.pos===i&&!p.out).map(p=>`<i style="--c:${p.color}">${p.tk||'●'}</i>`).join('');
+    const tk=S.players.filter(p=>p.pos===i&&!p.out).map(p=>`<i class="${PP[p.id]!==undefined&&PP[p.id]!==p.pos?'hop':''}" style="--c:${p.color}">${p.tk||'●'}</i>`).join('');
     const hs=H(i)?`<div class="hs">${H(i)===5?'🏨':'🏠'.repeat(H(i))}</div>`:'';
-    cells+=`<div class="c ${side} ${f[1]}${S.mort[i]?' mort':''}${S.phase!=='lobby'&&i===cur().pos?' here':''}" onclick="V=${i};render()" style="grid-area:${r}/${c}">
+    cells+=`<div class="c ${side} ${f[1]}${S.mort[i]?' mort':''}${S.phase!=='lobby'&&i===cur().pos?' here':''}" onclick="V=${i};render()" style="grid-area:${r}/${c}${op?';outline:2px solid '+op.color+';outline-offset:-2px':''}">
       ${f[4]?`<div class="bar" style="background:${G[f[4]]}"></div>`:''}
       <div class="n">${ICON[f[1]]?`<div class="ic">${ICON[f[1]]}</div>`:''}<b>${f[0]}</b>${f[2]?`<span class="p">${f[2]} €</span>`:''}${hs}</div>
       ${op?`<span class="own" style="background:${op.color}"></span>`:''}<div class="tk">${tk}</div></div>`;
   });
+  S.players.forEach(q=>PP[q.id]=q.pos);
+  if(LT===null) LT=S.log[0]; else if(S.log[0]!==LT){ LT=S.log[0]; toast(LT); }
   const p=cur(), mine=p.id===me, lobby=S.phase==='lobby', A=S.auction, meP=S.players.find(x=>x.id===me)||{money:0,out:true};
   const live=!lobby&&S.phase!=='over', O=S.opt||{money:1500,pot:1}, host=S.players[0].id===me;
   const isMine=live&&mine&&!meP.out; if(isMine&&!wm){ vib([60,40,60]); fx('turn'); } wm=isMine;
@@ -675,7 +707,8 @@ function render(){
       if(A.who!==me) mid+='<button class="sec" onclick="passA()">Passen</button>';
     }
   } else {
-    const d=S.dice.map(x=>x?FACE[x-1]:'🎲').join(' ');
+    const PIP={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+    const d=S.dice.map(x=>x?'<span class="die">'+[0,1,2,3,4,5,6,7,8].map(k=>'<i'+(PIP[x].includes(k)?' class="on"':'')+'></i>').join('')+'</span>':'🎲').join('');
     mid+=`<div class="dice" key="${S.log.length}">${d}</div><div class="turn ${mine?'me':''}">${mine?'Du bist dran':(p.bot?'🤖 ':'')+p.name+(p.bot?' denkt nach…':' ist dran')}${p.jail?' (im Stau)':''}</div>`;
     if(mine&&S.phase==='roll'){
       if(p.jail>0){ mid+=`<button class="sec" onclick="payJail()" ${p.money<50?'disabled':''}>50 € zahlen</button>`; if(p.jf>0) mid+='<button class="sec" onclick="useJf()">🔓 Freikarte</button>'; }
@@ -688,18 +721,18 @@ function render(){
     }
     if(O.pot!==0) mid+=`<div class="pot">🅿️ Topf ${S.pot||0} €</div>`;
   }
-  const pls=S.players.map((q,i)=>`<div class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}"><span class="av">${q.tk||'●'}</span>${q.bot?'🤖 ':''}${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}</div>${host&&!q.bot&&q.id!==me&&!q.out&&(lobby||live&&i===S.turn)?`<button class="sec" onclick="kick('${q.id}')">Entfernen${lobby?'':' (inaktiv)'}</button>`:''}</div>`).join('');
+  const pls=S.players.map((q,i)=>`<div class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}"><span class="av">${q.tk||'●'}</span>${q.bot?'🤖 ':''}${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}</div><div class="dots">${owns(q.id).sort((a,b)=>a-b).map(i=>`<s class="${S.mort[i]?'m':''}" title="${F[i][0]}" style="background:${G[F[i][4]]||'var(--mut)'}"></s>`).join('')}</div>${host&&!q.bot&&q.id!==me&&!q.out&&(lobby||live&&i===S.turn)?`<button class="sec" onclick="kick('${q.id}')">Entfernen${lobby?'':' (inaktiv)'}</button>`:''}</div>`).join('');
   const can=live&&mine&&!A&&!meP.out;
   const bank=`<div class="pl" style="border-color:var(--gold)">🏦 <b>Bank</b>: ${BH()} Häuser · ${BT()} Hotels · ${F.filter((f,i)=>f[2]&&!S.owners[i]).length} Grundstücke frei
     ${can?`<div style="margin-top:4px"><button onclick="takeLoan()" ${(p.debt||0)>=660?'disabled':''}>Kredit +200</button> <button class="sec" onclick="repay()" ${!p.debt||p.money<220?'disabled':''}>Tilgen 220</button></div>`:''}
     ${live&&!meP.out&&!S.trade&&!A?'<div style="margin-top:4px"><button class="sec" onclick="openTrade()">🤝 Handeln</button></div>':''}</div>`;
-  const props=owns(me).sort((a,b)=>a-b).map(i=>`<div class="pr"><span>${F[i][0]}${H(i)?' · '+hname(H(i)):''}${S.mort[i]?' · Hyp.':''}</span>${can?`<span>
+  const props=owns(me).sort((a,b)=>a-b).map(i=>`<div class="pr"><span style="cursor:pointer" onclick="V=${i};render()"><i style="background:${G[F[i][4]]||'var(--mut)'}"></i>${F[i][0]}${H(i)?' · '+hname(H(i)):''}${S.mort[i]?' · Hyp.':''}</span>${can?`<span>
     ${F[i][4]&&!S.mort[i]&&canBuild(i)?`<button onclick="build(${i})" title="Bauen">🏠+</button>`:''}
     ${canSell(i)?`<button class="sec" onclick="sell(${i})" title="Verkaufen">🏠−</button>`:''}
     ${!S.mort[i]&&!grp(i).some(k=>H(k))?`<button class="sec" onclick="mortgage(${i})" title="Hypothek">Hyp.</button>`:''}
     ${S.mort[i]?`<button onclick="unmortgage(${i})" ${p.money<Math.ceil(F[i][2]*.55)?'disabled':''}>Lösen</button>`:''}</span>`:''}</div>`).join('');
   app.innerHTML=`${hdr()}<div class="wrap"><div class="rot">📱 Tipp: Handy quer halten für das beste Spielbrett</div><div class="board">${cells}<div class="mid"><div class="panel">${mid}</div></div></div>
-    <div class="side">${pls}${bank}<div class="pl" style="border-color:var(--line)">${['👍','😂','😱','🎉','🤝'].map(e=>`<button class="sec ib" onclick="react('${e}')">${e}</button>`).join(' ')}</div><h3 style="font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
+    <div class="side">${pls}${bank}<div class="pl" style="border-color:var(--line)">${['👍','😂','😱','🎉','🤝'].map(e=>`<button class="sec ib" onclick="react('${e}')">${e}</button>`).join(' ')}</div>${S.ev?'<button class="sec" onclick="EVSEEN=null;render()">🎴 Letztes Ereignis ansehen</button>':''}<h3 style="font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
 }
 
 
