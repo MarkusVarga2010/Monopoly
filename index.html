@@ -206,6 +206,7 @@ button.go,button.danger{background:linear-gradient(var(--red),color-mix(in srgb,
 .evi{font-size:3.2rem;text-align:center;animation:shk .5s}
 .evb{font-size:1.2rem;font-weight:800;padding:12px;border-radius:12px;background:var(--bg2);text-align:center}
 .pr span:first-child{display:flex;align-items:center;gap:6px}.pr i{width:.7em;height:.7em;border-radius:3px;display:inline-block;flex:none}
+.c.mono{background:color-mix(in srgb,var(--card) 86%,var(--gold))}
 </style>
 </head>
 <body>
@@ -287,6 +288,9 @@ dm('ch','Schweiz','🇨🇭','Matterhorn, Seen und Bahnhofstrasse.','Schaffhause
 ['pyhrn','ooe','noe','stmk','ktn','sbg','tirol','vbg','bgld','wien','ch','world','space','pirat'].forEach(k=>{const v=MAPS[k];delete MAPS[k];MAPS[k]=v});
 const TK=['🚜','🚂','⛷️','🐄','🍺','🔔'];
 const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],['Bankirrtum zu deinen Gunsten','m',200],['Beförderung: Gehaltserhöhung','m',120],['Bußgeld wegen Raserei','m',-40],['Steuerrückzahlung','m',60],
+['Erbschaft von der Tante','m',100],['Lottogewinn im Wirtshaus','m',75],['Preis vom Wanderverein','m',50],['Flohmarkt-Erlös','m',40],['Lawinenschäden am Weg','m',-120],['Arztrechnung','m',-60],['Schneeräumung','m',-30],
+['Glückstreffer: Hälfte vom Rastplatz-Topf','h'],['Steuerprüfung: 10 % deines Bargelds','x'],['Gemeindeabgabe: 10 € pro Grundstück','v',10],['Schuldenerlass: Kredit gestrichen (bis 220 €)','o'],['Rücke vor zum Rastplatz','t',20],
+['Spendenaktion: jeder Mitspieler zahlt dir 10 €','e',10],['Kaffeerunde: zahle jedem Mitspieler 10 €','e',-10],['Große Hausreparatur: 40 € pro Haus, 115 € pro Hotel','r',[40,115]],
 ['Rücke vor zum Start (+200 €)','t',0],['Gehe 3 Felder zurück','b',3],['Ab in den Stau!','j'],['Rücke vor zum nächsten Bahnhof','n'],['Rücke vor zur nächsten Bahn (Seilbahn)','u'],
 ['Du kommst aus dem Stau frei (Karte behalten)','f'],['Geburtstag: jeder Mitspieler schenkt dir 30 €','e',30],['Vereinsausflug: zahle jedem Mitspieler 25 €','e',-25],['Hausreparatur: 25 € pro Haus, 100 € pro Hotel','r',[25,100]]];
 
@@ -349,6 +353,8 @@ async function poll(){
   }catch(e){}
 }
 setInterval(poll,1500);
+setInterval(()=>{ if(!S||!S.auction) return; const A=S.auction, r=S.players.find(x=>!x.out&&!x.bot);
+  if(A.end&&Date.now()>A.end&&r&&r.id===me&&!saving){ S.players.forEach(x=>{ if(x.id!==A.who&&!A.out.includes(x.id)) A.out.push(x.id); }); chkA(); } else render(); },1000);
 
 async function enter(c){
   let name=(($('nm')&&$('nm').value)||(SESS&&SESS.name)||localStorage.nm||'').replace(/[<>&"'`]/g,'').slice(0,14);
@@ -410,7 +416,7 @@ function land(p,s,nc,k){
   if(['prop','rail','util'].includes(f[1])){
     const o=S.owners[p.pos];
     if(!o) S.pending=p.pos;
-    else if(o!==p.id){ let r=rentOf(p.pos,s); if(k==='rail2') r*=2; if(k==='util10'&&!S.mort[p.pos]) r=10*s; pay(p,o,r); log(p.name+' zahlt '+r+' € Miete an '+nm(o)); }
+    else if(o!==p.id){ let r=rentOf(p.pos,s); if(k==='rail2') r*=2; if(k==='util10'&&!S.mort[p.pos]) r=10*s; pay(p,o,r); { const ow=S.players.find(x=>x.id===o); if(ow) ow.rr=(ow.rr||0)+r; } log(p.name+' zahlt '+r+' € Miete an '+nm(o)); }
   } else if(f[1]==='tax'){ pay(p,null,f[2]); addPot(f[2]); log('Steuer: −'+f[2]+' €'+(S.opt&&S.opt.pot===0?'':' (in den Rastplatz-Topf)')); }
   else if(f[1]==='free'&&(S.pot||0)>0){ p.money+=S.pot; log('🅿️ '+p.name+' kassiert den Topf: +'+S.pot+' €'); S.pot=0; }
   else if(f[1]==='ch'&&!nc) card(p);
@@ -420,7 +426,7 @@ let EVSEEN=null,PP={},LT=null;
 function toast(t){ const e=document.createElement('div'); e.className='toast'+(/zahlt|Steuer|pleite|Stau|−/.test(t)?' bad':''); e.textContent=t; document.body.appendChild(e); setTimeout(()=>e.remove(),3700); }
 const evHtml=()=>`<div class="evi">🎴</div><h3 style="text-align:center">Ereignis für ${esc(S.ev.who)}</h3><div class="evb">${esc(S.ev.txt)}</div><div>${esc(S.ev.ex)}</div><button onclick="EVSEEN=S.ev.id;render()">OK</button>`;
 function card(p){
-  const CL=CARDS.concat(MP().tr.map(x=>[x[0],'t',x[1]]));
+  const CL=CARDS.concat(MP().tr.map(x=>[x[0],'t',x[1]]),[11,24,39].map(i=>['Rücke vor nach '+F[i][0],'t',i]));
   if(!S.deck||!S.deck.length||S.deck.some(i=>i>=CL.length)){ S.deck=CL.map((_,i)=>i); for(let i=S.deck.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [S.deck[i],S.deck[j]]=[S.deck[j],S.deck[i]]; } }
   const c=CL[S.deck.pop()], t=c[1], v=c[2]; let ex='';
   log('🃏 '+c[0]);
@@ -431,6 +437,10 @@ function card(p){
   else if(t==='f'){ ex='Du behältst diese Karte und kannst sie im Stau einlösen, um kostenlos frei zu kommen.'; p.jf=(p.jf||0)+1; }
   else if(t==='e'){ ex=v>0?'Jeder aktive Mitspieler zahlt dir '+v+' €.':'Du zahlst jedem aktiven Mitspieler '+(-v)+' €.'; S.players.filter(x=>!x.out&&x.id!==p.id).forEach(x=>{ if(v>0) pay(x,p.id,v); else pay(p,x.id,-v); }); }
   else if(t==='r'){ let n=0; owns(p.id).forEach(i=>{ n+=H(i)===5?v[1]:H(i)*v[0]; }); ex='Du zahlst '+v[0]+' € pro Haus und '+v[1]+' € pro Hotel an die Bank. Das macht bei dir '+n+' €.'; pay(p,null,n); log('Reparaturen: −'+n+' €'); }
+  else if(t==='h'){ const g=Math.floor((S.pot||0)/2); p.money+=g; S.pot=(S.pot||0)-g; ex=g?'Du bekommst '+g+' € aus dem Rastplatz-Topf.':'Der Topf ist leer – leider nichts zu holen.'; }
+  else if(t==='x'){ const n=Math.max(0,Math.round(p.money*0.1)); pay(p,null,n); addPot(n); ex='Du zahlst 10 % deines Bargelds: '+n+' €.'; }
+  else if(t==='v'){ const c=owns(p.id).length, n=c*v; pay(p,null,n); addPot(n); ex='Du besitzt '+c+' Grundstücke und zahlst '+v+' € je Grundstück: '+n+' €.'; }
+  else if(t==='o'){ const d=Math.min(220,p.debt||0); p.debt=(p.debt||0)-d; ex=d?'Die Bank streicht dir '+d+' € Schulden.':'Du hast keine Schulden – die Karte verfällt.'; }
   else if(t==='n'||t==='u'){ const k=t==='n'?'rail':'util'; let i=p.pos; do{ i=(i+1)%40; }while(F[i][1]!==k);
     const pass=i<p.pos; if(pass){ p.money+=200; log('+200 € Start'); }
     ex=t==='n'?'Du rückst zum nächsten Bahnhof vor'+(pass?' (am Start vorbei: +200 €)':'')+'. Gehört er einem Mitspieler, zahlst du die doppelte Miete; ist er frei, darfst du ihn kaufen.'
@@ -456,8 +466,8 @@ function payJail(){ const p=cur(); pay(p,null,50); p.jail=0; log(p.name+' kauft 
 
 function buy(){ const p=cur(), f=F[S.pending]; if(p.money<f[2]) return;
   p.money-=f[2]; S.owners[S.pending]=p.id; log(p.name+' kauft '+f[0]); S.pending=null; save(); }
-function startAuction(){ S.auction={i:S.pending,bid:0,who:null,out:[]}; S.pending=null; log('Versteigerung: '+F[S.auction.i][0]); save(); }
-function bid(n){ S.auction.bid+=n; S.auction.who=me; save(); }
+function startAuction(){ S.auction={i:S.pending,bid:0,who:null,out:[],end:Date.now()+20000}; S.pending=null; log('Versteigerung: '+F[S.auction.i][0]); save(); }
+function bid(n){ S.auction.bid+=n; S.auction.who=me; S.auction.end=Date.now()+15000; save(); }
 function passA(){ S.auction.out.push(me); chkA(); }
 function chkA(ns){
   const A=S.auction, act=S.players.filter(x=>!x.out&&!A.out.includes(x.id));
@@ -510,7 +520,7 @@ function botStep(){
       const v=val(A.i), lim=Math.min(b.money-80,Math.round(v*(1+(S.owners&&grp(A.i).some(k=>S.owners[k]===b.id)?.3:.05))));
       if(A.who!==b.id){
         const next=Math.max(A.bid+10,A.bid<v*.5?Math.round(v*.5/10)*10:0);
-        if(next<=lim){ A.bid=next; A.who=b.id; return save(); }
+        if(next<=lim){ A.bid=next; A.who=b.id; A.end=Date.now()+15000; return save(); }
         A.out.push(b.id); return chkA();
       }
     }
@@ -592,6 +602,7 @@ function pickTo(id){ TR.to=id; TR.gf=[]; TR.gt=[]; render(); }
 function tgl(side,i){ const a=TR[side], k=a.indexOf(i); if(k<0) a.push(i); else a.splice(k,1); render(); }
 function stp(side,n){ TR[side]=Math.max(0,TR[side]+n); render(); }
 function sendTrade(){ S.trade={from:me,to:TR.to,gf:TR.gf,gt:TR.gt,mf:TR.mf,mt:TR.mt}; TR=null; log('🤝 '+nm(me)+' bietet '+nm(S.trade.to)+' einen Handel an'); save(); }
+function counter(){ const t=S.trade; TR={to:t.from,gf:[...t.gt],gt:[...t.gf],mf:t.mt,mt:t.mf}; S.trade=null; log('🤝 '+nm(me)+' macht ein Gegenangebot…'); save(); }
 function declineTrade(){ log('🤝 Handel beendet'); S.trade=null; save(); }
 function acceptTrade(){
   const t=S.trade, a=S.players.find(x=>x.id===t.from), b=S.players.find(x=>x.id===t.to);
@@ -623,7 +634,7 @@ const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-Opoly</b><
 
 function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Ziel:</b> Kaufe Grundstücke der Region, kassiere Miete und lass alle anderen pleitegehen. Wer zuletzt übrig bleibt, gewinnt.</li>
-<li><b>Zug:</b> Würfeln und ziehen. Auf freien Grundstücken, Bahnhöfen und Bahnen kannst du kaufen – sonst wird <b>versteigert</b> (alle bieten, Mindestschritt +10/+50/+100).</li>
+<li><b>Zug:</b> Würfeln und ziehen. Auf freien Grundstücken, Bahnhöfen und Bahnen kannst du kaufen – sonst wird <b>versteigert</b> (alle bieten, Mindestschritt +10/+50/+100, nach jedem Gebot 15 Sekunden Zeit).</li>
 <li><b>Miete:</b> Gehört das Feld einem Mitspieler, zahlst du Miete. Besitzt jemand eine ganze Farbgruppe, verdoppelt sich die Miete.</li>
 <li><b>Bauen:</b> Mit einer kompletten Farbgruppe kannst du Häuser (bis 4) und dann ein Hotel bauen – immer gleichmäßig verteilt. Die Bank hat nur 32 Häuser und 12 Hotels.</li>
 <li><b>Pasch:</b> Du würfelst nochmal. Dreimal in Folge Pasch führt in den Stau.</li>
@@ -632,7 +643,7 @@ function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Steuern & Rastplatz:</b> Steuern und Strafen kommen in den Topf. Wer auf den Rastplatz 🅿️ kommt, kassiert ihn (abschaltbar in der Lobby).</li>
 <li><b>Hypothek:</b> Grundstück ohne Häuser beleihen (halber Preis), Auslösen kostet +10 %.</li>
 <li><b>Kredit:</b> 200 € von der Bank, 220 € Rückzahlung (max. 660 € Schulden).</li>
-<li><b>Handel 🤝:</b> Grundstücke und Geld mit Mitspielern tauschen.</li>
+<li><b>Handel 🤝:</b> Grundstücke und Geld mit Mitspielern tauschen. Ein Angebot kannst du annehmen, ablehnen oder mit einem Gegenangebot beantworten.</li>
 <li><b>Pleite:</b> Bei Minus verkaufen, beleihen, handeln – oder aufgeben. Schuldest du einem Mitspieler Geld, bekommt er alle deine Grundstücke und Freikarten; Häuser gehen an die Bank zurück.</li>
 <li><b>Bedienung:</b> Feld antippen = Infokarte. Leertaste = würfeln. Code-Button teilt einen Einladungslink. Am Handy das Gerät quer halten.</li>
 <li><b>Mehrspieler:</b> „Mit Freunden spielen“, Code oder Link teilen, in der Lobby Startgeld wählen und starten. Bis zu 6 Spieler, auch gemischt mit Computergegnern.</li></ul>`; }
@@ -665,7 +676,7 @@ function modal(){
   if(V!==null) h=cardHtml(V);
   else if(TR) h=draftHtml();
   else if(S.ev&&S.ev.id!==EVSEEN) h=evHtml();
-  else if(t&&t.to===me) h=`<h3>🤝 Handelsangebot von ${nm(t.from)}</h3><div>Du bekommst: ${plist(t.gf)}${t.mf?' + '+t.mf+' €':''}</div><div>Du gibst: ${plist(t.gt)}${t.mt?' + '+t.mt+' €':''}</div><button onclick="acceptTrade()">Annehmen</button><button class="sec" onclick="declineTrade()">Ablehnen</button>`;
+  else if(t&&t.to===me) h=`<h3>🤝 Handelsangebot von ${nm(t.from)}</h3><div>Du bekommst: ${plist(t.gf)}${t.mf?' + '+t.mf+' €':''}</div><div>Du gibst: ${plist(t.gt)}${t.mt?' + '+t.mt+' €':''}</div><button onclick="acceptTrade()">Annehmen</button><button class="sec" onclick="counter()">↔️ Gegenangebot</button><button class="sec" onclick="declineTrade()">Ablehnen</button>`;
   else if(t&&t.from===me) h=`<h3>🤝 Warte auf ${nm(t.to)}…</h3><button class="sec" onclick="declineTrade()">Zurückziehen</button>`;
   return h?`<div class="ov"><div class="md">${h}</div></div>`:'';
 }
@@ -681,7 +692,7 @@ function render(){
     const side=i%10===0?'k':i<10?'b':i<20?'l':i<30?'t':'r';
     const tk=S.players.filter(p=>p.pos===i&&!p.out).map(p=>`<i class="${PP[p.id]!==undefined&&PP[p.id]!==p.pos?'hop':''}" style="--c:${p.color}">${p.tk||'●'}</i>`).join('');
     const hs=H(i)?`<div class="hs">${H(i)===5?'🏨':'🏠'.repeat(H(i))}</div>`:'';
-    cells+=`<div class="c ${side} ${f[1]}${S.mort[i]?' mort':''}${S.phase!=='lobby'&&i===cur().pos?' here':''}" onclick="V=${i};render()" style="grid-area:${r}/${c}${op?';outline:2px solid '+op.color+';outline-offset:-2px':''}">
+    cells+=`<div class="c ${side} ${f[1]}${S.mort[i]?' mort':''}${op&&f[4]&&full(o,i)?' mono':''}${S.phase!=='lobby'&&i===cur().pos?' here':''}" onclick="V=${i};render()" style="grid-area:${r}/${c}${op?';outline:2px solid '+op.color+';outline-offset:-2px':''}">
       ${f[4]?`<div class="bar" style="background:${G[f[4]]}"></div>`:''}
       <div class="n">${ICON[f[1]]?`<div class="ic">${ICON[f[1]]}</div>`:''}<b>${f[0]}</b>${f[2]?`<span class="p">${f[2]} €</span>`:''}${hs}</div>
       ${op?`<span class="own" style="background:${op.color}"></span>`:''}<div class="tk">${tk}</div></div>`;
@@ -698,10 +709,10 @@ function render(){
     else mid+=`<div>${MP().em} ${MP().n} · Startgeld ${O.money} € · Topf ${O.pot===0?'aus':'an'}</div><div>Der Ersteller startet das Spiel.</div>`; }
   else if(S.phase==='over'){
     const rk=[...S.players].sort((a,b)=>(a.out-b.out)||nw(b)-nw(a));
-    recStat(rk); mid+='<div class="turn">'+S.log[0]+'</div>'+rk.map((q,i)=>`<div>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${q.name} · ${q.out?'pleite':nw(q)+' € Vermögen'}</div>`).join('');
+    recStat(rk); mid+='<div class="turn">'+S.log[0]+'</div>'+rk.map((q,i)=>`<div>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${q.name} · ${q.out?'pleite':nw(q)+' € Vermögen'} · Miete kassiert ${q.rr||0} €</div>`).join('');
     if(host) mid+='<button class="go" onclick="rematch()">🔄 Neue Runde</button>'; }
   else if(A){
-    mid+=`<div>🔨 Versteigerung: ${F[A.i][0]}</div><div>Gebot: ${A.bid} €${A.who?' ('+nm(A.who)+')':''}</div>`;
+    mid+=`<div>🔨 Versteigerung: ${F[A.i][0]}</div><div>Gebot: ${A.bid} €${A.who?' ('+nm(A.who)+')':''}</div>${A.end?`<div class="pot">⏱️ ${Math.max(0,Math.ceil((A.end-Date.now())/1000))} s</div>`:''}`;
     if(!A.out.includes(me)&&!meP.out){
       mid+=[10,50,100].map(n=>`<button ${meP.money<A.bid+n?'disabled':''} onclick="bid(${n})">+${n}</button>`).join(' ');
       if(A.who!==me) mid+='<button class="sec" onclick="passA()">Passen</button>';
