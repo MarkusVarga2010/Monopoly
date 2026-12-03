@@ -15,6 +15,7 @@ grant select, insert, update on public.games to anon, authenticated;
 <meta name="theme-color" content="#1e4a3c"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Spital-DKT"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href='data:application/manifest+json,{"name":"Spital-DKT","short_name":"Opoly","display":"fullscreen","orientation":"landscape","background_color":"#1e4a3c","theme_color":"#1e4a3c"}'>
 <title>Spital-DKT</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='48' fill='%23d8a32f'/%3E%3Ccircle cx='50' cy='50' r='44' fill='%231e4a3c'/%3E%3Cpolygon points='8,70 34,30 48,50 66,22 92,70' fill='%236fa58f'/%3E%3Ccircle cx='50' cy='68' r='17' fill='%23f0c24f' stroke='%237a5510' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;800&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -252,6 +253,38 @@ button{border-radius:12px}
 .mp{border-radius:14px}
 .dice{animation:none}.dice.roll{animation:shk .55s}
 .c.cc .ic{color:var(--sp)}
+
+/* ===== v5: Logo, Bargeld, Profi-Look ===== */
+.logo{align-items:center}
+.lg{display:block;flex:none;filter:drop-shadow(0 2px 4px #0004)}
+.lgbig{display:grid;place-items:center;margin-bottom:6px}
+.lgbig .lg{filter:drop-shadow(0 8px 14px #0006);animation:flt 4s ease-in-out infinite}
+.mlogo{position:absolute;top:4%;left:50%;transform:translateX(-50%);opacity:.92;pointer-events:none;z-index:0}
+.mlogo .lg{width:clamp(34px,10vw,76px);height:auto}
+@media(orientation:landscape) and (max-height:500px){.mlogo{display:none}}
+/* Geldscheine & Münzen (alles in em, damit skalierbar) */
+.cash{display:flex;flex-wrap:wrap;gap:.9em .7em;align-items:flex-end;font-size:9px;margin-top:6px;min-height:3.6em}
+.cash.sm{font-size:5.2px;gap:.7em .5em;margin-top:4px;min-height:0}
+.cash.lg{font-size:13px;gap:1.2em .9em;justify-content:center;padding:10px 4px 6px;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--sp) 14%,var(--card)),var(--bg2));border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.stk{position:relative;width:6.6em;height:calc(3.4em + (var(--k) - 1)*.65em);flex:none}
+.note{position:absolute;left:0;bottom:calc(var(--j)*.65em);width:6.2em;height:3.2em;border-radius:.4em;background:linear-gradient(135deg,var(--a),var(--b));border:.12em solid #0004;box-shadow:0 .15em .3em #0005,inset 0 0 0 .22em #fff3;display:flex;align-items:center;justify-content:space-between;padding:0 .5em;color:#fff;font-family:var(--h);line-height:1;overflow:hidden}
+.note::before{content:"";position:absolute;left:50%;top:50%;width:2.3em;height:2.3em;margin:-1.15em 0 0 -1.15em;border-radius:50%;background:radial-gradient(circle,#fff5,#fff0 70%)}
+.note b{position:relative;font-size:1.5em;text-shadow:0 .06em .1em #0006}
+.note i{position:relative;font-style:normal;font-size:.9em;opacity:.8}
+.coin{position:absolute;left:1.6em;bottom:calc(var(--j)*.5em);width:3em;height:3em;border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff3b0,#f0c24f 45%,#b8891a);border:.14em solid #7a5510;display:grid;place-items:center;font-family:var(--h);font-weight:700;font-size:1.3em;color:#6b4a0c;box-shadow:0 .15em .3em #0006}
+.stk em{position:absolute;right:-.2em;top:-.6em;font-style:normal;font-weight:800;font-size:.95em;background:var(--tx);color:var(--card);border-radius:99px;padding:.05em .45em;z-index:5;font-family:'Nunito Sans',sans-serif}
+.pl.wal{cursor:pointer;border-left-color:var(--gold);background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 16%,var(--card)),var(--card))}
+.wt{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.amt{font-family:var(--h);font-weight:700;font-size:1.6em;color:var(--sp);font-variant-numeric:tabular-nums}
+.amt.neg,.bigamt.neg{color:var(--red)}
+.bigamt{font-family:var(--h);font-weight:700;font-size:2.6rem;text-align:center;color:var(--sp);line-height:1;font-variant-numeric:tabular-nums}
+.pl{position:relative}
+.fl{position:absolute;right:10px;top:4px;font-family:var(--h);font-weight:700;font-size:1.25em;pointer-events:none;animation:fup 1.8s ease-out forwards;text-shadow:0 1px 3px #0005;z-index:6}
+.fl.up{color:#2e9d3a}.fl.dn{color:var(--red)}
+@keyframes fup{0%{opacity:0;transform:translateY(10px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.15)}100%{opacity:0;transform:translateY(-26px)}}
+.hist{width:100%;height:auto;background:var(--bg);border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.top{box-shadow:0 4px 16px #0002,0 1px 0 var(--gold)}
+.pl .av{box-shadow:0 2px 6px #0004}
 </style>
 </head>
 <body>
@@ -349,7 +382,7 @@ const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50]
 ['Du kommst aus dem Stau frei (Karte behalten)','f'],['Geburtstag: jeder Mitspieler schenkt dir 30 €','e',30],['Vereinsausflug: zahle jedem Mitspieler 25 €','e',-25],['Hausreparatur: 25 € pro Haus, 100 € pro Hotel','r',[25,100]]];
 
 // ===== Einstellungen (nur auf diesem Gerät) =====
-let ST={snd:1,vib:1,theme:'auto',big:0,spd:1300};
+let ST={snd:1,vib:1,theme:'auto',big:0,spd:1300,cash:1};
 try{Object.assign(ST,JSON.parse(localStorage.st||'{}'))}catch(e){}
 function applySt(){const r=document.documentElement;r.dataset.theme=ST.theme;r.style.setProperty('--z',ST.big?1.25:1);localStorage.st=JSON.stringify(ST)}
 function setSt(k,v){ST[k]=v;applySt();render()}
@@ -362,7 +395,7 @@ function fx(t){ if(!ST.snd||!t) return;
     if(t==='dice') seq([300,200,260,180],.05,'square');
     else if(t==='turn') seq([660,880],.1);
     else if(/gewinnt/.test(t)) seq([523,659,784,1047],.15);
-    else if(/kauft|ersteigert|Start vorbei|kassiert/.test(t)) seq([523,784],.09);
+    else if(/kauft|ersteigert|Start vorbei|kassiert|💸/.test(t)) seq([523,784],.09);
     else if(/🃏/.test(t)) seq([440,554,659],.08);
     else if(/zahlt|Steuer|pleite|Stau/.test(t)) seq([300,200],.12,'triangle');
   }catch(e){} }
@@ -566,7 +599,7 @@ function kick(id){ if(confirm(nm(id)+' aus dem Spiel entfernen?')){ removePlayer
 function rematch(){
   S.players=S.players.filter(p=>!p.left);
   S.players.forEach((p,i)=>{ Object.assign(p,{pos:0,money:(S.opt&&S.opt.money)||1500,jail:0,out:false,debt:0,jf:0,color:COL[i]}); });
-  Object.assign(S,{rounds:0,taxc:null,ev:null,deck:null,deckc:null,owners:{},houses:{},mort:{},bh:32,bt:12,pot:0,trade:null,auction:null,dbl:false,nd:0,pending:null,dice:[0,0],turn:0,phase:'lobby',log:['Neue Runde – Einstellungen anpassen und starten']});
+  Object.assign(S,{hist:[],rounds:0,taxc:null,ev:null,deck:null,deckc:null,owners:{},houses:{},mort:{},bh:32,bt:12,pot:0,trade:null,auction:null,dbl:false,nd:0,pending:null,dice:[0,0],turn:0,phase:'lobby',log:['Neue Runde – Einstellungen anpassen und starten']});
   save();
 }
 
@@ -648,7 +681,7 @@ function endTurn(){
   S.nd=0; S.taxc=null; const old=S.turn;
   do{ S.turn=(S.turn+1)%S.players.length; }while(S.players[S.turn].out);
   while(S.players[S.turn].skip>0){ const q=S.players[S.turn]; q.skip--; log('⏸️ '+q.name+' setzt aus'); do{ S.turn=(S.turn+1)%S.players.length; }while(S.players[S.turn].out); }
-  if(S.turn<=old){ S.rounds=(S.rounds||0)+1; if(S.opt&&S.opt.lim&&S.rounds>=S.opt.lim){ const w=[...alive].sort((a,b)=>nw(b)-nw(a))[0]; S.phase='over'; log('⏳ Zeitlimit! 🏆 '+w.name+' gewinnt!'); return save(); } }
+  if(S.turn<=old){ S.rounds=(S.rounds||0)+1; S.hist=(S.hist||[]).concat([S.players.map(q=>q.out?0:nw(q))]).slice(-60); if(S.opt&&S.opt.lim&&S.rounds>=S.opt.lim){ const w=[...alive].sort((a,b)=>nw(b)-nw(a))[0]; S.phase='over'; log('⏳ Zeitlimit! 🏆 '+w.name+' gewinnt!'); return save(); } }
   S.phase='roll'; S.pending=null; save();
 }
 
@@ -699,12 +732,12 @@ function bankHtml(){
   <div class="sub">Die Bank hat unbegrenzt Geld: Start 200 €, Kredit 200 €, Hypothek halber Preis. Steuern und Strafen gehen in den Rastplatz-Topf${S.opt&&S.opt.pot===0?' (hier ausgeschaltet)':' – aktuell '+(S.pot||0)+' €'}.</div>
   <b>Besitzurkunden der Bank (${free.length})</b><div class="dg">${free.map(deedMini).join('')||'<div class="sub">Alle Grundstücke sind verkauft.</div>'}</div>
   ${mort.length?`<b>Verpfändet (${mort.length})</b><div class="dg">${mort.map(deedMini).join('')}</div>`:''}
-  <b>Rangliste nach Vermögen</b>${[...S.players].sort((a,b)=>nw(b)-nw(a)).map((q,i)=>`<div class="rr"><span>${i+1}. ${q.tk||''} ${esc(q.name)}</span><b>${nw(q)} €</b></div>`).join('')}
+  ${histHtml()}<b>Rangliste nach Vermögen</b>${[...S.players].sort((a,b)=>nw(b)-nw(a)).map((q,i)=>`<div class="rr"><span>${i+1}. ${q.tk||''} ${esc(q.name)}</span><b>${nw(q)} €</b></div>`).join('')}
   <b>Bargeld der Spieler</b>${S.players.map(q=>`<div class="rr"><span>${q.tk||''} ${esc(q.name)}${q.out?' (pleite)':''}</span><b>${q.money} €</b></div>`).join('')}`;
 }
 function deedsHtml(id){ const q=S.players.find(x=>x.id===id); if(!q) return ''; const o=owns(id).sort((a,b)=>a-b);
   return `<h3>📜 ${esc(q.name)}</h3><div class="rr"><span>Bargeld</span><b>${q.money} €</b></div><div class="rr"><span>Vermögen</span><b>${nw(q)} €</b></div>${q.debt?`<div class="rr"><span>Schulden</span><b>${q.debt} €</b></div>`:''}<div class="dg">${o.map(deedMini).join('')||'<div class="sub">Noch keine Grundstücke.</div>'}</div>`; }
-const hdr=()=>`<header class="top"><div class="logo"><b>⛰️ Spital-DKT</b><small>${S?MP().n+' Edition':'Das kaufmännische Talent'}</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
+const hdr=()=>`<header class="top"><div class="logo">${LG(38)}<b>Spital-DKT</b><small>${S?MP().n+' Edition':'Das kaufmännische Talent'}</small></div><div class="tr">${code&&S?`<button class="chip" onclick="share()" title="Einladungslink teilen">Code <b>${code}</b> 🔗</button>`:''}<button class="sec ib" onclick="ui('help')" aria-label="Anleitung">📖</button><button class="sec ib" onclick="ui('set')" aria-label="Einstellungen">⚙️</button><button class="sec ib" onclick="fsc()" aria-label="Vollbild">⛶</button></div></header>`;
 
 function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Ziel:</b> Kaufe Grundstücke der Region, kassiere Miete und lass alle anderen pleitegehen. Wer zuletzt übrig bleibt, gewinnt.</li>
@@ -731,6 +764,7 @@ function setHtml(){
 <div class="set"><span>🔊 Ton</span><span>${seg('snd',[[1,'An'],[0,'Aus']])}</span></div>
 <div class="set"><span>📳 Vibration</span><span>${seg('vib',[[1,'An'],[0,'Aus']])}</span></div>
 <div class="set"><span>🎨 Design</span><span>${seg('theme',[['auto','Auto'],['light','Hell'],['dark','Dunkel']])}</span></div>
+<div class="set"><span>💵 Bargeld als Scheine</span><span>${seg('cash',[[1,'An'],[0,'Aus']])}</span></div>
 <div class="set"><span>🔠 Brett-Schrift</span><span>${seg('big',[[0,'Normal'],[1,'Groß']])}</span></div>
 <div class="set"><span>🤖 Computer-Tempo</span><span>${seg('spd',[[2200,'Langsam'],[1300,'Normal'],[600,'Schnell']])}</span></div>
 <div class="set"><span>⛶ Vollbild</span><button class="sec" onclick="fsc()">Umschalten</button></div>
@@ -748,7 +782,7 @@ function draftHtml(){
   return h+`<button ${TR.to&&(TR.gf.length+TR.gt.length+TR.mf+TR.mt)>0?'':'disabled'} onclick="sendTrade()">Angebot senden</button><button class="sec" onclick="TR=null;render()">Abbrechen</button>`;
 }
 function modal(){
-  if(U) return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${U==='help'?helpHtml():U==='tok'?tokHtml():U==='bank'?bankHtml():U.slice(0,2)==='d:'?deedsHtml(U.slice(2)):setHtml()}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
+  if(U) return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${U==='help'?helpHtml():U==='tok'?tokHtml():U==='bank'?bankHtml():U==='wallet'?walletHtml():U.slice(0,2)==='d:'?deedsHtml(U.slice(2)):setHtml()}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
   if(!S) return '';
   const t=S.trade; let h='';
   if(V!==null) h=cardHtml(V);
@@ -813,7 +847,7 @@ function render(){
     mid+=`<div class="sub">Runde ${(S.rounds||0)+1}${O.lim?' / '+O.lim:''} · 🎴 ${S.deck?S.deck.length:'neuer'} Karten im Stapel <button class="sec ib" onclick="ui('bank')">🏦 Bank</button></div>`;
     if(O.pot!==0) mid+=`<div class="pot">🅿️ Topf ${S.pot||0} €</div>`;
   }
-  const pls=S.players.map((q,i)=>`<div onclick="ui('d:${q.id}')" class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}"><span class="av" style="background:${q.color}33;box-shadow:0 0 0 2px ${q.color}">${q.tk||'●'}</span>${q.bot?'🤖 ':''}${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}${q.skip?' · ⏸️ setzt aus':''}</div><div class="dots">${owns(q.id).sort((a,b)=>a-b).map(i=>`<s class="${S.mort[i]?'m':''}" title="${F[i][0]}" style="background:${G[F[i][4]]||'var(--mut)'}"></s>`).join('')}</div>${host&&!q.bot&&q.id!==me&&!q.out&&(lobby||live&&i===S.turn)?`<button class="sec" onclick="event.stopPropagation();kick('${q.id}')">Entfernen${lobby?'':' (inaktiv)'}</button>`:''}</div>`).join('');
+  const pls=S.players.map((q,i)=>`<div data-pid="${q.id}" onclick="ui('d:${q.id}')" class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}"><span class="av" style="background:${q.color}33;box-shadow:0 0 0 2px ${q.color}">${q.tk||'●'}</span>${q.bot?'🤖 ':''}${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b>${ST.cash&&!q.out?miniCash(q.money):''}<div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}${q.skip?' · ⏸️ setzt aus':''}</div><div class="dots">${owns(q.id).sort((a,b)=>a-b).map(i=>`<s class="${S.mort[i]?'m':''}" title="${F[i][0]}" style="background:${G[F[i][4]]||'var(--mut)'}"></s>`).join('')}</div>${host&&!q.bot&&q.id!==me&&!q.out&&(lobby||live&&i===S.turn)?`<button class="sec" onclick="event.stopPropagation();kick('${q.id}')">Entfernen${lobby?'':' (inaktiv)'}</button>`:''}</div>`).join('');
   const can=live&&mine&&!A&&!meP.out;
   const bank=`<div class="pl" style="border-color:var(--gold)">🏦 <b>Bank</b>: ${BH()} Häuser · ${BT()} Hotels · ${F.filter((f,i)=>f[2]&&!S.owners[i]).length} Grundstücke frei<div style="margin-top:4px"><button class="sec" onclick="ui('bank')">🏦 Bank ansehen</button></div>
     ${can?`<div style="margin-top:4px"><button onclick="takeLoan()" ${(p.debt||0)>=660?'disabled':''}>Kredit +200</button> <button class="sec" onclick="repay()" ${!p.debt||p.money<220?'disabled':''}>Tilgen 220</button></div>`:''}
@@ -823,8 +857,8 @@ function render(){
     ${canSell(i)?`<button class="sec" onclick="sell(${i})" title="Verkaufen">🏠−</button>`:''}
     ${!S.mort[i]&&!grp(i).some(k=>H(k))?`<button class="sec" onclick="mortgage(${i})" title="Hypothek">Hyp.</button>`:''}
     ${S.mort[i]?`<button onclick="unmortgage(${i})" ${p.money<Math.ceil(F[i][2]*.55)?'disabled':''}>Lösen</button>`:''}</span>`:''}</div>`).join('');
-  app.innerHTML=`${hdr()}<div class="wrap"><div class="rot">📱 Tipp: Handy quer halten für das beste Spielbrett</div><div class="board">${cells}<div class="mid"><div class="panel">${mid}</div></div></div>
-    <div class="side">${pls}${bank}<div class="pl" style="border-color:var(--line)">${['👍','😂','😱','🎉','🤝'].map(e=>`<button class="sec ib" onclick="react('${e}')">${e}</button>`).join(' ')}</div>${S.ev?'<button class="sec" onclick="EVSEEN=null;render()">🎴 Letztes Ereignis ansehen</button>':''}<h3 style="font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;
+  app.innerHTML=`${hdr()}<div class="wrap"><div class="rot">📱 Tipp: Handy quer halten für das beste Spielbrett</div><div class="board">${cells}<div class="mid"><div class="mlogo">${LG(76)}</div><div class="panel">${mid}</div></div></div>
+    <div class="side">${walletCard(meP)}${pls}${bank}<div class="pl" style="border-color:var(--line)">${['👍','😂','😱','🎉','🤝'].map(e=>`<button class="sec ib" onclick="react('${e}')">${e}</button>`).join(' ')}</div>${S.ev?'<button class="sec" onclick="EVSEEN=null;render()">🎴 Letztes Ereignis ansehen</button>':''}<h3 style="font-size:.95rem">Meine Grundstücke</h3>${props||'<div class="log">Noch keine</div>'}<div class="log">${S.log.map(l=>'<div>'+l+'</div>').join('')}</div><button class="sec" onclick="leaveGame()">Spiel verlassen</button></div></div>${modal()}${rotHtml()}`;moneyFx();
 }
 
 
@@ -869,14 +903,14 @@ const acctRow=()=>`<div class="set"><span>👤 ${SESS?esc(SESS.name||SESS.email)
 const rotHtml=()=>`<div class="rotov${RO?'':' show'}"><div class="ph">📱</div><b>Bitte das Handy quer halten</b><div>So passt das Spielbrett am besten auf den Bildschirm.</div><button class="sec" style="color:#fff" onclick="RO=1;render()">Trotzdem hochkant spielen</button></div>`;
 const hills=()=>`<svg class="hill" viewBox="0 0 800 220" preserveAspectRatio="none" aria-hidden="true"><polygon fill="var(--r2)" points="0,220 0,160 120,110 200,150 320,80 430,150 540,100 660,150 760,120 800,140 800,220"/><polygon fill="#fff" points="320,80 298,112 314,106 322,118 336,104 352,114"/><polygon fill="var(--r3)" points="0,220 0,190 140,150 260,185 400,140 520,185 680,150 800,180 800,220"/></svg>`;
 const welcomeHtml=()=>`<div class="wel"><div class="sky"></div><div class="stars"></div><span class="cl" style="top:7%;animation-delay:-8s">☁️</span><span class="cl" style="top:20%;font-size:2rem;animation-duration:60s;animation-delay:-35s">☁️</span>${hills()}
-<div class="box"><div><div style="font-size:2.4rem"><span class="fd">🎲</span> <span class="fd" style="animation-delay:-1s">🏔️</span> <span class="fd" style="animation-delay:-2s">🚂</span></div><h1>Spital-DKT</h1><p class="tag">Das kaufmännische Talent</p><div class="mpv"><span>${Object.values(MAPS).map(m=>m.em).join(' ')}</span></div></div>
+<div class="box"><div><div class="lgbig">${LG(120)}</div><h1>Spital-DKT</h1><p class="tag">Das kaufmännische Talent</p><div class="mpv"><span>${Object.values(MAPS).map(m=>m.em).join(' ')}</span></div></div>
 <div class="cta"><button class="go" onclick="REG=0;W='login';render()">🔐 Anmelden / Registrieren</button><button onclick="guest()">👤 Als Gast fortfahren</button><div class="sub">Mit Konto wird dein Fortschritt gespeichert und ist auf jedem Gerät verfügbar. Als Gast bleibt er auf diesem Gerät.</div><div class="feat"><span>📱 Querformat</span><span>🤖 Computer</span><span>👥 bis 6 Spieler</span><span>🗺️ ${Object.keys(MAPS).length} Karten</span></div></div></div></div>`;
 const loginHtml=()=>`<div class="wel"><div class="sky"></div>${hills()}<div class="box" style="max-width:380px;grid-template-columns:1fr;text-align:center"><h1 style="font-size:2.4rem">${REG?'Konto erstellen':'Anmelden'}</h1><div class="cta">${REG?`<input id="an" placeholder="Dein Name" maxlength="14" autocomplete="nickname" value="${esc(AF.n)}">`:''}<input id="ae" type="email" inputmode="email" placeholder="E-Mail" autocomplete="email" value="${esc(AF.e)}"><input id="ap" type="password" placeholder="Passwort (mind. 6 Zeichen)" autocomplete="${REG?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')doAuth()"><div class="sub" style="color:${AM[0]==='✉'?'var(--sp)':'var(--red)'}">${esc(AM)}</div><button onclick="doAuth()">${REG?'Registrieren':'Anmelden'}</button><button class="sec" onclick="REG=${REG?0:1};AM='';render()">${REG?'Ich habe schon ein Konto':'Neu hier? Konto erstellen'}</button><button class="sec" onclick="AM='';W='welcome';render()">← Zurück</button></div></div></div>`;
 function menuHtml(){ const m=MAPS[SEL];
   const mc=Object.keys(MAPS).map(k=>`<button class="mp ${k===SEL?'on':''}" onclick="SEL='${k}';localStorage.mp=SEL;render()"><i>${MAPS[k].em}</i><b>${MAPS[k].n}</b><small>${MAPS[k].f.filter(f=>f[1]==='prop').length} Orte</small></button>`).join('')+`<button class="mp" onclick="{const ks=Object.keys(MAPS);SEL=ks[Math.random()*ks.length|0];localStorage.mp=SEL;render()}"><i>🎲</i><b>Zufall</b></button>`;
   const mine=MINE.filter(g=>g.state&&g.state.players&&g.state.players.some(p=>p.id===me&&!p.left)).map(g=>{ const s=g.state,mm=MAPS[s.map||'pyhrn']||MAPS.pyhrn;
     return `<button class="sec" onclick="enter('${g.code}')"><span>${mm.em} ${g.code} · ${s.players.length} Spieler</span><span>${s.phase==='lobby'?'Lobby':s.phase==='over'?'beendet':'läuft ▶'}</span></button>`; }).join('');
-  return `${hdr()}<div class="hero"><div><h1>Spital-DKT</h1><p>${m.em} ${m.ds}</p></div><div class="start">
+  return `${hdr()}<div class="hero"><div><div class="lgbig">${LG(84)}</div><h1>Spital-DKT</h1><p>${m.em} ${m.ds}</p></div><div class="start">
   <div class="acc"><span>${SESS?'👤 '+esc(SESS.name||SESS.email):'👤 Gast · Fortschritt nur hier'}${stTxt()}</span>${SESS?'<button class="sec ib" onclick="logout()">Abmelden</button>':'<button class="sec ib" onclick="W=\'login\';render()">Anmelden</button>'}</div>
   ${mine?`<label>Meine Spiele (gespeichert)</label><div class="mine">${mine}</div>`:''}
   <label>Deine Spielfigur</label><button class="sec" onclick="ui('tok')" style="font-size:1.2rem">${localStorage.tkc||'🎲'} Figur wählen (36 zur Auswahl)</button>
@@ -888,6 +922,29 @@ function menuHtml(){ const m=MAPS[SEL];
   <div class="or">Du hast einen Code bekommen?</div>
   <div class="row"><input id="cd" placeholder="ABCD" maxlength="4" aria-label="Spielcode"><button class="sec" onclick="enter($('cd').value)">Beitreten</button></div>
   <div class="row"><button class="sec" onclick="ui('help')">📖 Anleitung</button><button class="sec" onclick="ui('set')">⚙️ Einstellungen</button></div></div></div>${modal()}`; }
+// ===== v5: Logo, Bargeld-Anzeige, Geld senden, Vermögensverlauf =====
+const LG=s=>`<svg class="lg" width="${s}" height="${s}" viewBox="0 0 100 100" role="img" aria-label="Spital-DKT Logo"><defs><linearGradient id="lgA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f6f5a"/><stop offset="1" stop-color="#123227"/></linearGradient><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6d77a"/><stop offset="1" stop-color="#c08a1c"/></linearGradient><clipPath id="lgC"><circle cx="50" cy="50" r="44"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="url(#lgG)"/><circle cx="50" cy="50" r="44" fill="url(#lgA)"/><g clip-path="url(#lgC)"><circle cx="72" cy="24" r="7" fill="#f6d77a" opacity=".9"/><polygon points="4,70 34,30 48,50 66,22 98,70" fill="#6fa58f"/><polygon points="66,22 57,36 63,34 67,39 72,33 76,36" fill="#fff"/><polygon points="34,30 28,40 33,38 37,42 41,37" fill="#fff"/><polygon points="0,82 26,58 44,76 62,54 100,82 100,100 0,100" fill="#1d5a47"/></g><circle cx="50" cy="68" r="17" fill="url(#lgG)" stroke="#7a5510" stroke-width="2"/><circle cx="50" cy="68" r="12.5" fill="none" stroke="#7a5510" stroke-width="1" opacity=".5"/><text x="50" y="75" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="20" fill="#6b4a0c">€</text></svg>`;
+const DEN=[500,100,50,20,10,5,1];
+const NC={500:['#a577c9','#6b3f91'],100:['#7fcf84','#3f8f48'],50:['#f6b36a','#d9772b'],20:['#7bb4ee','#3b78c4'],10:['#ee7b7b','#b83a3a'],5:['#c4c8ce','#8a8f96']};
+const split=n=>{ n=Math.max(0,Math.round(n)); return DEN.map(d=>{ const c=Math.floor(n/d); n-=c*d; return [d,c]; }).filter(x=>x[1]); };
+const noteH=(d,j)=>d===1?`<span class="coin" style="--j:${j}">1</span>`:`<span class="note" style="--a:${NC[d][0]};--b:${NC[d][1]};--j:${j}"><i>€</i><b>${d}</b><i>€</i></span>`;
+function stackH(d,c,max){ const k=Math.min(c,max); let h=''; for(let j=0;j<k;j++) h+=noteH(d,j); return `<div class="stk" style="--k:${k}">${h}${c>1?`<em>×${c}</em>`:''}</div>`; }
+const miniCash=n=>n>0?`<div class="cash sm">${split(n).map(([d,c])=>stackH(d,c,3)).join('')}</div>`:'';
+function walletCard(q){ if(!q||!q.id||q.out) return '';
+  return `<div class="pl wal" data-pid="${q.id}" onclick="ui('wallet')"><div class="wt"><span>💵 <b>Dein Bargeld</b></span><span class="amt${q.money<0?' neg':''}">${q.money} €</span></div>${ST.cash&&q.money>0?`<div class="cash">${split(q.money).map(([d,c])=>stackH(d,c,5)).join('')}</div>`:''}<div class="sub">Tippen: Brieftasche & Geld senden</div></div>`; }
+function walletHtml(){ const q=S.players.find(x=>x.id===me); if(!q) return '<h3>💵 Brieftasche</h3>';
+  const others=S.players.filter(x=>!x.out&&x.id!==me), sp=split(q.money);
+  return `<h3>💵 Deine Brieftasche</h3><div class="bigamt${q.money<0?' neg':''}">${q.money} €</div>
+  <div class="cash lg">${sp.map(([d,c])=>stackH(d,c,8)).join('')||'<div class="sub">Kein Bargeld vorhanden.</div>'}</div>
+  <div class="sub" style="text-align:center">${sp.map(([d,c])=>c+'× '+d+' €').join(' · ')}</div>
+  <div class="rr"><span>Vermögen gesamt</span><b>${nw(q)} €</b></div>${q.debt?`<div class="rr"><span>Schulden</span><b>${q.debt} €</b></div>`:''}<div class="rr"><span>Miete kassiert</span><b>${q.rr||0} €</b></div>
+  ${others.length&&S.phase!=='lobby'?`<b>💸 Geld senden</b>`+others.map(x=>`<div class="rr"><span>${x.tk||''} ${esc(x.name)}</span><span>${[10,50,100,500].map(n=>`<button class="sec ib" ${q.money<n?'disabled':''} onclick="give('${x.id}',${n})">${n}</button>`).join('')}</span></div>`).join(''):''}`; }
+function give(id,n){ const a=S.players.find(x=>x.id===me), b=S.players.find(x=>x.id===id); if(!a||!b||a.money<n) return; a.money-=n; b.money+=n; log('💸 '+a.name+' gibt '+b.name+' '+n+' €'); vib(20); save(); }
+function histHtml(){ const h=S.hist||[]; if(h.length<2) return '<div class="sub">📈 Der Vermögensverlauf erscheint nach der 2. Runde.</div>';
+  const W=300,Hh=110,mx=Math.max(1,...h.flat()), X=i=>6+i*(W-12)/(h.length-1), Y=v=>Hh-6-(v/mx)*(Hh-14);
+  return `<b>📈 Vermögensverlauf</b><svg viewBox="0 0 ${W} ${Hh}" class="hist" role="img" aria-label="Vermögensverlauf aller Spieler">${S.players.map((q,k)=>`<polyline fill="none" stroke="${q.color}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" points="${h.map((r,i)=>X(i).toFixed(1)+','+Y(r[k]||0).toFixed(1)).join(' ')}"/>`).join('')}</svg>`; }
+let PM={};
+function moneyFx(){ if(!S) return; S.players.forEach(q=>{ const o=PM[q.id]; if(o!==undefined&&o!==q.money){ const el=document.querySelector('[data-pid="'+q.id+'"]'); if(el){ const d=q.money-o, f=document.createElement('span'); f.className='fl '+(d>0?'up':'dn'); f.textContent=(d>0?'+':'−')+Math.abs(d)+' €'; el.appendChild(f); setTimeout(()=>f.remove(),1800); } } PM[q.id]=q.money; }); }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&S){ try{ navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){} } });
 addEventListener('orientationchange',()=>setTimeout(render,250));
 document.addEventListener('gesturestart',e=>e.preventDefault());
