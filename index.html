@@ -218,6 +218,38 @@ button.go,button.danger{background:linear-gradient(var(--red),color-mix(in srgb,
 .dg{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
 .dm{border:1.5px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;text-align:center;cursor:pointer;padding-bottom:5px}
 .dm.mo{opacity:.5}.dmh{height:14px}.dm b{display:block;font-size:.72rem;padding:4px 4px 0;overflow-wrap:anywhere}.dm span{font-size:.7rem;color:var(--mut)}
+
+/* ===== v4: Monopoly-Design ===== */
+.top{backdrop-filter:blur(8px);background:color-mix(in srgb,var(--card) 72%,transparent);border-radius:0 0 18px 18px;box-shadow:0 4px 16px #0002;margin-bottom:10px}
+.logo b{background:linear-gradient(90deg,var(--sp),var(--red));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.board{background:color-mix(in srgb,var(--sp) 22%,var(--card));border-radius:10px}
+.c{background:color-mix(in srgb,var(--card) 90%,#cfe6cf);border-width:.6px;border-color:color-mix(in srgb,var(--tx) 35%,transparent)}
+.c.k{background:linear-gradient(135deg,color-mix(in srgb,var(--gold) 28%,var(--card)),var(--card));font-weight:800}
+.c .bar{box-shadow:inset 0 -3px 0 #0003,inset 0 2px 0 #fff5}
+.n b{font-family:var(--h);font-weight:700;letter-spacing:.01em}
+.p{font-weight:800;color:var(--tx);opacity:.75}
+.c.rail .ic,.c.util .ic{filter:drop-shadow(0 1px 1px #0004)}
+.c.ch .ic{color:var(--red)}
+.tk i{background:radial-gradient(circle at 30% 30%,#fff,#dcdcdc)}
+.own{box-shadow:0 0 0 1.5px var(--tx),0 2px 4px #0005}
+.mid{background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--card) 70%,#cfe6cf),color-mix(in srgb,var(--sp) 25%,var(--card)))}
+.mid::after{content:"SPITAL-OPOLY";top:50%;left:50%;transform:translate(-50%,-50%) rotate(-33deg);background:var(--red);color:#fff;opacity:.16;padding:.15em 1.4em;letter-spacing:.2em;font-size:clamp(16px,5vw,42px);box-shadow:0 0 0 3px #fff9;white-space:nowrap}
+.panel{background:color-mix(in srgb,var(--card) 80%,transparent);padding:.8em 1.1em;border-radius:18px;box-shadow:0 8px 24px #0003,inset 0 0 0 1px var(--line);backdrop-filter:blur(5px)}
+.turn{letter-spacing:.01em}.turn.me{animation:pu2 1.2s ease-in-out infinite}
+@keyframes pu2{50%{transform:scale(1.06)}}
+.pl{border-radius:16px;border-left-width:8px;padding:9px 12px;background:linear-gradient(var(--card),color-mix(in srgb,var(--card) 90%,var(--bg2)))}
+.pl b{font-size:1.1em;color:var(--sp)}
+.av{width:2em;height:2em;font-size:1.05em}
+.start,.cta,.md,.lobby{border:1px solid var(--line);border-radius:20px}
+.md{animation:pop .25s}.ov{animation:fi .2s}
+@keyframes pop{from{transform:scale(.92);opacity:0}}
+@keyframes fi{from{opacity:0}}
+button{border-radius:12px}
+.tg{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.tg button{font-size:1.6rem;padding:.25em;min-height:44px}
+.tg button.on{box-shadow:0 0 0 3px var(--gold);background:var(--card)}
+.tg button:disabled{opacity:.2}
+.mp{border-radius:14px}
 </style>
 </head>
 <body>
@@ -298,6 +330,11 @@ dm('vbg','Vorarlberg','🧀','Bodensee, Bregenzerwald und Arlberg.','Lauterach,L
 dm('ch','Schweiz','🇨🇭','Matterhorn, Seen und Bahnhofstrasse.','Schaffhausen,Chur,Aarau,Solothurn,Winterthur,St. Gallen,Appenzell,Locarno,Lugano,Interlaken,Thunersee,Montreux,Schloss Chillon,Rheinfall,Eiger,Jungfraujoch,Zermatt,Matterhorn,Genf,Luzern Kapellbrücke,Bern Zytglogge,Zürich Bahnhofstrasse','HB Zürich,Bhf Bern,Bhf Basel SBB,Bhf Luzern','Gornergratbahn,Rigi-Bahn','Zermatt,Matterhorn');
 ['pyhrn','ooe','noe','stmk','ktn','sbg','tirol','vbg','bgld','wien','ch','world','space','pirat'].forEach(k=>{const v=MAPS[k];delete MAPS[k];MAPS[k]=v});
 const TK=['🚜','🚂','⛷️','🐄','🍺','🔔'];
+const EMO=['🚜','🚂','⛷️','🐄','🍺','🔔','🦊','🐻','🦉','🐺','🦌','🐸','🐧','🦄','🐙','🦖','🚀','👑','🎩','🧙','🥷','🤖','👽','🏴‍☠️','🍕','🍔','🍩','⚽','🏆','💎','🎸','🌵','🔥','⭐','🌈','🛵'];
+const pickTk=l=>{ const c=localStorage.tkc; return c&&!l.some(x=>x.tk===c)?c:(TK.find(e=>!l.some(x=>x.tk===e))||'🎲'); };
+function tokHtml(){ const used=S?S.players.filter(x=>x.id!==me).map(x=>x.tk):[], my=S?(S.players.find(x=>x.id===me)||{}).tk:localStorage.tkc;
+  return `<h3>🎲 Spielfigur wählen</h3><div class="tg">${EMO.map(e=>`<button class="${e===my?'on':'sec'}" ${used.includes(e)?'disabled':''} onclick="pickTok('${e}')">${e}</button>`).join('')}</div><div class="sub">Vergebene Figuren sind ausgegraut. Im laufenden Spiel kann die Figur nicht mehr gewechselt werden.</div>`; }
+function pickTok(e){ if(S){ const q=S.players.find(x=>x.id===me); if(!q||S.phase!=='lobby'||S.players.some(x=>x.id!==me&&x.tk===e)) return; localStorage.tkc=e; q.tk=e; q.ch=true; U=null; return save(); } localStorage.tkc=e; U=null; render(); }
 const CARDS=[['Gemeindefest: Preisgeld','m',100],['Strafzettel am Pass','m',-50],['Holzverkauf','m',150],['Feuerwehrfest-Spende','m',-80],['Skisaison-Bonus','m',200],['Autoreparatur','m',-100],['Bankirrtum zu deinen Gunsten','m',200],['Beförderung: Gehaltserhöhung','m',120],['Bußgeld wegen Raserei','m',-40],['Steuerrückzahlung','m',60],
 ['Erbschaft von der Tante','m',100],['Lottogewinn im Wirtshaus','m',75],['Preis vom Wanderverein','m',50],['Flohmarkt-Erlös','m',40],['Lawinenschäden am Weg','m',-120],['Arztrechnung','m',-60],['Schneeräumung','m',-30],
 ['Glückstreffer: Hälfte vom Rastplatz-Topf','h'],['Steuerprüfung: 10 % deines Bargelds','x'],['Gemeindeabgabe: 10 € pro Grundstück','v',10],['Schuldenerlass: Kredit gestrichen (bis 220 €)','o'],['Rücke vor zum Rastplatz','t',20],
@@ -380,7 +417,7 @@ async function enter(c){
     if(S.phase!=='lobby'||S.players.length>=6){ alert('Spiel läuft bereits oder ist voll'); code=null; S=null; localStorage.removeItem('gcode'); return render(); }
     if(!name) name=(prompt('Dein Name?','')||'Spieler').slice(0,14);
     localStorage.nm=name;
-    S.players.push({id:me,name,color:COL[S.players.length],tk:TK[S.players.length],pos:0,money:(S.opt&&S.opt.money)||1500,jail:0,out:false});
+    S.players.push({id:me,name,color:COL[S.players.length],tk:pickTk(S.players),ch:!!(localStorage.tkc&&!S.players.some(x=>x.tk===localStorage.tkc)),pos:0,money:(S.opt&&S.opt.money)||1500,jail:0,out:false});
     await save();
   }
   try{ navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){}
@@ -391,7 +428,7 @@ async function enter(c){
 async function create(bots){
   const nm0=($('nm').value||localStorage.nm||'Spieler').replace(/[<>&"'`]/g,'').slice(0,14)||'Spieler'; localStorage.nm=nm0;
   const c=Math.random().toString(36).slice(2,6).toUpperCase();
-  const st={map:SEL,players:[{id:me,name:nm0,color:COL[0],tk:TK[0],pos:0,money:1500,jail:0,out:false}],
+  const st={map:SEL,players:[{id:me,name:nm0,color:COL[0],tk:pickTk([]),ch:!!localStorage.tkc,pos:0,money:1500,jail:0,out:false}],
     opt:{money:1500,pot:1},turn:0,owners:{},bh:32,bt:12,pot:0,trade:null,houses:{},mort:{},dbl:false,nd:0,auction:null,phase:'lobby',pending:null,dice:[0,0],log:['Spiel erstellt']};
   for(let k=0;k<(bots|0);k++) st.players.push(mkBot(st.players));
   try{ await api('POST','',{code:c,state:st},'return=minimal'); }
@@ -495,13 +532,13 @@ function chkA(ns){
   }
   if(!ns) save();
 }
-function mkBot(list){ const n=list.length; return {id:'bot'+Math.random().toString(36).slice(2,6),name:'Computer '+(list.filter(x=>x.bot).length+1),bot:true,color:COL[n],tk:TK[n],pos:0,money:1500,jail:0,out:false}; }
+function mkBot(list){ const n=list.length; return {id:'bot'+Math.random().toString(36).slice(2,6),name:'Computer '+(list.filter(x=>x.bot).length+1),bot:true,color:COL[n],tk:TK.find(e=>!list.some(x=>x.tk===e))||'🎲',pos:0,money:1500,jail:0,out:false}; }
 function addBot(){ if(S.players.length<6){ S.players.push(mkBot(S.players)); save(); } }
-function delBot(){ for(let i=S.players.length-1;i>0;i--) if(S.players[i].bot){ S.players.splice(i,1); break; } S.players.forEach((q,i)=>{q.color=COL[i];q.tk=TK[i];}); save(); }
+function delBot(){ for(let i=S.players.length-1;i>0;i--) if(S.players[i].bot){ S.players.splice(i,1); break; } S.players.forEach((q,i)=>{q.color=COL[i]; if(!q.ch) q.tk=pickTk(S.players.filter(x=>x!==q&&(x.ch||S.players.indexOf(x)<i)));}); save(); }
 
 function removePlayer(id){
   const p=S.players.find(x=>x.id===id); if(!p) return;
-  if(S.phase==='lobby'){ S.players=S.players.filter(x=>x.id!==id); S.players.forEach((q,i)=>{q.color=COL[i];q.tk=TK[i];}); return; }
+  if(S.phase==='lobby'){ S.players=S.players.filter(x=>x.id!==id); S.players.forEach((q,i)=>{q.color=COL[i]; if(!q.ch) q.tk=pickTk(S.players.filter(x=>x!==q&&(x.ch||S.players.indexOf(x)<i)));}); return; }
   p.left=true;
   if(p.out||S.phase==='over') return;
   const wasTurn=S.players[S.turn].id===id, A=S.auction;
@@ -523,7 +560,7 @@ async function leaveGame(){
 function kick(id){ if(confirm(nm(id)+' aus dem Spiel entfernen?')){ removePlayer(id); save(); } }
 function rematch(){
   S.players=S.players.filter(p=>!p.left);
-  S.players.forEach((p,i)=>{ Object.assign(p,{pos:0,money:(S.opt&&S.opt.money)||1500,jail:0,out:false,debt:0,jf:0,color:COL[i],tk:TK[i]}); });
+  S.players.forEach((p,i)=>{ Object.assign(p,{pos:0,money:(S.opt&&S.opt.money)||1500,jail:0,out:false,debt:0,jf:0,color:COL[i]}); });
   Object.assign(S,{rounds:0,taxc:null,ev:null,deck:null,owners:{},houses:{},mort:{},bh:32,bt:12,pot:0,trade:null,auction:null,dbl:false,nd:0,pending:null,dice:[0,0],turn:0,phase:'lobby',log:['Neue Runde – Einstellungen anpassen und starten']});
   save();
 }
@@ -671,6 +708,7 @@ function helpHtml(){ return `<h3>📖 Anleitung</h3><ul>
 <li><b>Stau:</b> Rauskommen per Pasch, 50 € oder Freikarte. Nach 3 Runden zahlst du 50 €.</li>
 <li><b>Ereignisfelder 🎴:</b> Die oberste Karte des gemischten Stapels wird gezogen und für alle erklärt: Geld, Strafen, Geschenke, Reparaturen, Reisen, Stau und Freikarten. Neu: nächster Bahnhof (doppelte Miete) und nächste Bahn (10× Würfelsumme).</li>
 <li><b>Steuern & Rastplatz:</b> Steuern und Strafen kommen in den Topf. Wer auf den Rastplatz 🅿️ kommt, kassiert ihn (abschaltbar in der Lobby).</li>
+<li><b>Spielfigur:</b> Wähle im Menü oder in der Lobby aus 36 Emojis deine eigene Figur (jede nur einmal pro Spiel).</li>
 <li><b>Bank 🏦:</b> Tippe auf „Bank“, um Häuser, Hotels, freie Besitzurkunden, Kredite und verpfändete Felder zu sehen. Tippst du auf einen Spieler, siehst du seine Urkunden. Häuser und Hotels erscheinen wie im Original auf dem Farbbalken des Feldes.</li>
 <li><b>Neu:</b> Karten „Runde aussetzen“, Wahl bei der Gemeindesteuer (200 € oder 10 % Vermögen), optionales Rundenlimit (Sieger nach Vermögen), zufälliger Startspieler, Handelsangebote verfallen nach 60 Sekunden.</li>
 <li><b>Hypothek:</b> Grundstück ohne Häuser beleihen (halber Preis), Auslösen kostet +10 %.</li>
@@ -702,7 +740,7 @@ function draftHtml(){
   return h+`<button ${TR.to&&(TR.gf.length+TR.gt.length+TR.mf+TR.mt)>0?'':'disabled'} onclick="sendTrade()">Angebot senden</button><button class="sec" onclick="TR=null;render()">Abbrechen</button>`;
 }
 function modal(){
-  if(U) return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${U==='help'?helpHtml():U==='bank'?bankHtml():U.slice(0,2)==='d:'?deedsHtml(U.slice(2)):setHtml()}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
+  if(U) return `<div class="ov" onclick="if(event.target===this)ui(null)"><div class="md">${U==='help'?helpHtml():U==='tok'?tokHtml():U==='bank'?bankHtml():U.slice(0,2)==='d:'?deedsHtml(U.slice(2)):setHtml()}<button class="sec" onclick="ui(null)">Schließen</button></div></div>`;
   if(!S) return '';
   const t=S.trade; let h='';
   if(V!==null) h=cardHtml(V);
@@ -736,7 +774,7 @@ function render(){
   const isMine=live&&mine&&!meP.out; if(isMine&&!wm){ vib([60,40,60]); fx('turn'); } wm=isMine;
   let mid='';
   if(lobby){ const nb=S.players.filter(x=>x.bot).length;
-    mid+=`<div>${S.players.map(x=>(x.tk||'')+(x.bot?'🤖':'')+x.name).join(', ')}</div><div>${S.players.length}/6 Spieler · mindestens 2 (Computer zählen mit)</div>`;
+    mid+=`<div>${S.players.map(x=>(x.tk||'')+(x.bot?'🤖':'')+x.name).join(', ')}</div><div>${S.players.length}/6 Spieler · mindestens 2 (Computer zählen mit)</div><button class="sec" onclick="ui('tok')">${meP.tk||'🎲'} Figur wählen</button>`;
     if(host) mid+=`<div><button class="sec" onclick="opt('money')">💶 Startgeld ${O.money} €</button> <button class="sec" onclick="opt('pot')">🅿️ Topf ${O.pot===0?'aus':'an'}</button> <button class="sec" onclick="opt('go2')">🏁 Start-Landung ${O.go2?'400':'200'} €</button> <button class="sec" onclick="opt('lim')">⏳ ${O.lim?O.lim+' Runden':'Ohne Limit'}</button> <select onchange="setMap(this.value)" aria-label="Karte">${Object.keys(MAPS).map(k=>`<option value="${k}" ${k===(S.map||'pyhrn')?'selected':''}>${MAPS[k].em} ${MAPS[k].n}</option>`).join('')}</select></div><div><button class="sec" onclick="addBot()" ${S.players.length>=6?'disabled':''}>🤖 Computer +</button> `+(nb?'<button class="sec" onclick="delBot()">Computer −</button> ':'')+`<button onclick="start()" ${S.players.length<2?'disabled':''}>Spiel starten</button></div>`;
     else mid+=`<div>${MP().em} ${MP().n} · Startgeld ${O.money} € · Topf ${O.pot===0?'aus':'an'}</div><div>Der Ersteller startet das Spiel.</div>`; }
   else if(S.phase==='over'){
@@ -766,7 +804,7 @@ function render(){
     mid+=`<div class="sub">Runde ${(S.rounds||0)+1}${O.lim?' / '+O.lim:''} · 🎴 ${S.deck?S.deck.length:'neuer'} Karten im Stapel <button class="sec ib" onclick="ui('bank')">🏦 Bank</button></div>`;
     if(O.pot!==0) mid+=`<div class="pot">🅿️ Topf ${S.pot||0} €</div>`;
   }
-  const pls=S.players.map((q,i)=>`<div onclick="ui('d:${q.id}')" class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}"><span class="av">${q.tk||'●'}</span>${q.bot?'🤖 ':''}${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}${q.skip?' · ⏸️ setzt aus':''}</div><div class="dots">${owns(q.id).sort((a,b)=>a-b).map(i=>`<s class="${S.mort[i]?'m':''}" title="${F[i][0]}" style="background:${G[F[i][4]]||'var(--mut)'}"></s>`).join('')}</div>${host&&!q.bot&&q.id!==me&&!q.out&&(lobby||live&&i===S.turn)?`<button class="sec" onclick="event.stopPropagation();kick('${q.id}')">Entfernen${lobby?'':' (inaktiv)'}</button>`:''}</div>`).join('');
+  const pls=S.players.map((q,i)=>`<div onclick="ui('d:${q.id}')" class="pl ${i===S.turn&&live?'act':''} ${q.out?'out':''}" style="border-color:${q.color}"><span class="av" style="background:${q.color}33;box-shadow:0 0 0 2px ${q.color}">${q.tk||'●'}</span>${q.bot?'🤖 ':''}${q.name}${q.id===me?' (du)':''}: <b>${q.money} €</b><div class="sub">Vermögen ${nw(q)} €${q.debt?' · Schulden '+q.debt+' €':''}${q.jf?' · 🔓×'+q.jf:''}${q.skip?' · ⏸️ setzt aus':''}</div><div class="dots">${owns(q.id).sort((a,b)=>a-b).map(i=>`<s class="${S.mort[i]?'m':''}" title="${F[i][0]}" style="background:${G[F[i][4]]||'var(--mut)'}"></s>`).join('')}</div>${host&&!q.bot&&q.id!==me&&!q.out&&(lobby||live&&i===S.turn)?`<button class="sec" onclick="event.stopPropagation();kick('${q.id}')">Entfernen${lobby?'':' (inaktiv)'}</button>`:''}</div>`).join('');
   const can=live&&mine&&!A&&!meP.out;
   const bank=`<div class="pl" style="border-color:var(--gold)">🏦 <b>Bank</b>: ${BH()} Häuser · ${BT()} Hotels · ${F.filter((f,i)=>f[2]&&!S.owners[i]).length} Grundstücke frei<div style="margin-top:4px"><button class="sec" onclick="ui('bank')">🏦 Bank ansehen</button></div>
     ${can?`<div style="margin-top:4px"><button onclick="takeLoan()" ${(p.debt||0)>=660?'disabled':''}>Kredit +200</button> <button class="sec" onclick="repay()" ${!p.debt||p.money<220?'disabled':''}>Tilgen 220</button></div>`:''}
@@ -832,6 +870,7 @@ function menuHtml(){ const m=MAPS[SEL];
   return `${hdr()}<div class="hero"><div><h1>Spital-Opoly</h1><p>${m.em} ${m.ds}</p></div><div class="start">
   <div class="acc"><span>${SESS?'👤 '+esc(SESS.name||SESS.email):'👤 Gast · Fortschritt nur hier'}${stTxt()}</span>${SESS?'<button class="sec ib" onclick="logout()">Abmelden</button>':'<button class="sec ib" onclick="W=\'login\';render()">Anmelden</button>'}</div>
   ${mine?`<label>Meine Spiele (gespeichert)</label><div class="mine">${mine}</div>`:''}
+  <label>Deine Spielfigur</label><button class="sec" onclick="ui('tok')" style="font-size:1.2rem">${localStorage.tkc||'🎲'} Figur wählen (36 zur Auswahl)</button>
   <label for="nm">Dein Name</label><input id="nm" placeholder="z. B. Sepp" maxlength="14" value="${esc(localStorage.nm||(SESS&&SESS.name)||'')}" oninput="localStorage.nm=this.value">
   <label>Karte wählen</label><div class="maps">${mc}</div>
   <div class="or">🤖 Gegen Computer spielen</div>
